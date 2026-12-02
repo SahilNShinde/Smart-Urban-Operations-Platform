@@ -70,5 +70,3 @@ backend/scripts/*.csv
 
 backend/scripts/mumbai_osm_terrain_raw.json
 backend/scripts/bhuvan_flood_maps/
-
-.env

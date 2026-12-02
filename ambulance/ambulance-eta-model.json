@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "purpose": "Synthetic demo only. Not validated for actual ambulance dispatch.",
+  "formula": "max(0.5, sum(coefficients[i] * features[i]))",
+  "features": [
+    "1",
+    "distance_km",
+    "distance_km * traffic",
+    "distance_km * rain",
+    "distance_km * traffic * rain"
+  ],
+  "coefficients": [
+    0.8155929432007955,
+    1.1955686409843689,
+    2.0903103513438825,
+    0.5990953362199152,
+    0.7826899451721838
+  ],
+  "training_input_ranges": {
+    "distance_km": [
+      0.5,
+      20
+    ],
+    "traffic": [
+      0,
+      1
+    ],
+    "rain": [
+      0,
+      1
+    ]
+  },
+  "input_notes": "Traffic and rain are normalized severity scores, with 0 clear and 1 severe.",
+  "output_unit": "minutes",
+  "train_trips": 2400,
+  "test_trips": 600,
+  "synthetic_test_metrics": {
+    "model_mae_minutes": 1.04,
+    "distance_only_mae_minutes": 6.35
+  },
+  "example": {
+    "distance_km": 5,
+    "traffic": 0.7,
+    "rain": 0.4,
+    "eta_minutes": 16.4
+  }
+}

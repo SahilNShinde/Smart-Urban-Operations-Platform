@@ -14,6 +14,7 @@ import {
   Search,
   Navigation,
 } from 'lucide-react';
+
 import styles from '../page.module.css';
 
 interface Location {
@@ -64,6 +65,12 @@ interface SelectedPlace {
   lat: number;
   mlZoneId: string;
 }
+
+// Map restriction: Bandra–Borivali corridor only.
+const CORRIDOR_BOUNDS: [[number, number], [number, number]] = [
+  [72.80, 19.035],
+  [72.90, 19.255],
+];
 
 // Historical ML zones used to map searched locations
 // to the nearest supported model zone.
@@ -232,7 +239,7 @@ function LocationSearch({
           `&autocomplete=true` +
           `&limit=5` +
           `&country=IN` +
-          `&bbox=72.78,19.00,72.90,19.28`;
+          `&bbox=72.80,19.035,72.90,19.255`;
 
         const response = await fetch(url, {
           signal: controller.signal,
@@ -269,7 +276,10 @@ function LocationSearch({
       name: feature.place_name,
       lon: feature.center[0],
       lat: feature.center[1],
-      mlZoneId: nearestMLZone(feature.center[0], feature.center[1]),
+      mlZoneId: nearestMLZone(
+        feature.center[0],
+        feature.center[1]
+      ),
     };
 
     setQuery(feature.place_name);
@@ -281,7 +291,8 @@ function LocationSearch({
   return (
     <div style={{ position: 'relative' }}>
       <label style={{ display: 'block', fontWeight: 600 }}>
-        <MapPin size={16} style={{ verticalAlign: 'middle' }} /> {label}
+        <MapPin size={16} style={{ verticalAlign: 'middle' }} />{' '}
+        {label}
       </label>
 
       <div style={{ position: 'relative' }}>
@@ -290,6 +301,7 @@ function LocationSearch({
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+
             onSelect({
               name: '',
               lon: 0,
@@ -432,7 +444,7 @@ export default function TrafficPage() {
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
-  // Initialize Mapbox map
+  // Initialize Mapbox map, restricted to Bandra–Borivali.
   useEffect(() => {
     if (!mapContainer.current || mapInstance.current) return;
 
@@ -443,13 +455,19 @@ export default function TrafficPage() {
 
     mapboxgl.accessToken = token;
 
+    const corridorBounds = new mapboxgl.LngLatBounds(
+      CORRIDOR_BOUNDS[0],
+      CORRIDOR_BOUNDS[1]
+    );
+
     const map = new mapboxgl.Map({
       container: mapContainer.current,
       style: 'mapbox://styles/mapbox/streets-v12',
       center: [72.85, 19.145],
       zoom: 11,
-      minZoom: 10,
+      minZoom: 10.5,
       maxZoom: 17,
+      maxBounds: corridorBounds,
     });
 
     mapInstance.current = map;
@@ -462,7 +480,15 @@ export default function TrafficPage() {
 
     map.on('load', () => {
       map.resize();
-      console.log('Mapbox map loaded successfully');
+
+      // Keep the initial view inside the corridor.
+      map.fitBounds(corridorBounds, {
+        padding: 50,
+        maxZoom: 11.5,
+        duration: 0,
+      });
+
+      console.log('Mapbox corridor map loaded successfully');
     });
 
     map.on('error', (event) => {
@@ -476,7 +502,8 @@ export default function TrafficPage() {
     };
   }, [token]);
 
-  // Draw calculated route
+  // Draw calculated route without allowing the map to
+  // zoom out or pan outside the corridor.
   useEffect(() => {
     const map = mapInstance.current;
     if (!map || !routeData) return;
@@ -519,8 +546,10 @@ export default function TrafficPage() {
         bounds.extend([coord[0], coord[1]]);
       });
 
+      // Route fitting cannot exceed corridor bounds.
       map.fitBounds(bounds, {
         padding: 70,
+        maxZoom: 15,
         duration: 1000,
       });
     };
@@ -544,7 +573,6 @@ export default function TrafficPage() {
       return;
     }
 
-    // Avoid starting multiple GPS watchers
     if (gpsWatchId.current !== null) {
       navigator.geolocation.clearWatch(gpsWatchId.current);
       gpsWatchId.current = null;
@@ -563,7 +591,6 @@ export default function TrafficPage() {
         const map = mapInstance.current;
         if (!map) return;
 
-        // Create the live GPS marker on the first update
         if (!gpsMarker.current) {
           const markerElement = document.createElement('div');
 
@@ -584,12 +611,25 @@ export default function TrafficPage() {
           gpsMarker.current.setLngLat([lon, lat]);
         }
 
-        // Automatically follow the current GPS location
-        map.easeTo({
-          center: [lon, lat],
-          zoom: 15,
-          duration: 1000,
-        });
+        // Follow GPS only while the location is within
+        // the allowed corridor map bounds.
+        const withinCorridor =
+          lon >= CORRIDOR_BOUNDS[0][0] &&
+          lon <= CORRIDOR_BOUNDS[1][0] &&
+          lat >= CORRIDOR_BOUNDS[0][1] &&
+          lat <= CORRIDOR_BOUNDS[1][1];
+
+        if (withinCorridor) {
+          map.easeTo({
+            center: [lon, lat],
+            zoom: 15,
+            duration: 1000,
+          });
+        } else {
+          setGpsError(
+            'Your GPS location is outside the Bandra–Borivali map region.'
+          );
+        }
       },
       (error) => {
         switch (error.code) {
@@ -631,7 +671,7 @@ export default function TrafficPage() {
     setGpsTracking(false);
   }
 
-  // Clean up GPS watcher and marker when leaving the page
+  // Clean up GPS watcher and marker when leaving the page.
   useEffect(() => {
     return () => {
       if (gpsWatchId.current !== null) {
@@ -844,8 +884,8 @@ export default function TrafficPage() {
                   size={16}
                   style={{ verticalAlign: 'middle' }}
                 />{' '}
-                GPS tracking active. The map is following your live
-                location.
+                GPS tracking active. The map follows your live
+                location when inside the corridor.
               </p>
             )}
 

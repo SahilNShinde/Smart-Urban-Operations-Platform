@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { trafficRoutes, floodRisk, hospitals } from '@/lib/mockData';
@@ -99,7 +100,7 @@ export function BottomWidgets() {
       </Card>
 
       {/* Hospital Status */}
-      <Card title="Hospital Status" action={<a href="#" className={styles.link}>View Details →</a>}>
+      <Card title="Hospital Status" action={<Link href="/hospitals" className={styles.link}>View Details →</Link>}>
         <div className={styles.list}>
           {hospitals.map(hospital => (
             <div key={hospital.id} className={styles.hospitalItem}>

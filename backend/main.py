@@ -3,18 +3,19 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-
 import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 sys.path.append(str(Path(__file__).resolve().parent))
-from traffic_module import get_traffic_data
+from traffic_module import get_traffic_data, get_route_data
+
 
 app = FastAPI(
     title="Smart Urban Operations API",
     version="2.0.0"
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,6 +28,7 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+
 ETA_API = "http://127.0.0.1:8000/eta"
 
 
@@ -37,6 +39,10 @@ def home():
         "service": "Traffic-Aware ETA API"
     }
 
+
+# --------------------------------------------------
+# INTEGRATED HISTORICAL ML + LIVE TRAFFIC ETA
+# --------------------------------------------------
 
 @app.get("/api/eta")
 def integrated_eta(
@@ -106,7 +112,9 @@ def integrated_eta(
             "traffic_adjustment_factor": round(traffic_factor, 4),
             "traffic_adjusted_eta_min": round(adjusted_eta, 2),
 
-            "estimation_method": "Historical ML ETA adjusted by live Mapbox traffic ratio",
+            "estimation_method": (
+                "Historical ML ETA adjusted by live Mapbox traffic ratio"
+            ),
 
             "note": (
                 "Traffic-adjusted estimate, not a separately trained "
@@ -125,4 +133,36 @@ def integrated_eta(
         raise HTTPException(
             status_code=500,
             detail=f"ETA integration error: {str(e)}"
+        )
+
+
+# --------------------------------------------------
+# MAPBOX FASTEST ROUTE + ROUTE GEOMETRY + DIRECTIONS
+# --------------------------------------------------
+
+@app.get("/api/routes")
+def get_routes(
+    origin_lon: float,
+    origin_lat: float,
+    destination_lon: float,
+    destination_lat: float
+):
+    try:
+        origin = f"{origin_lon},{origin_lat}"
+        destination = f"{destination_lon},{destination_lat}"
+
+        route_data = get_route_data(origin, destination)
+
+        return route_data
+
+    except requests.RequestException as e:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Mapbox route API error: {str(e)}"
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Route calculation error: {str(e)}"
         )

@@ -1,0 +1,217 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 42, 34, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #dce5e0;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(16, 42, 34, 0.22);
+  color: #102a22;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #13382c;
+  color: #ffffff;
+}
+
+.modalHeader h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.closeBtn {
+  color: #cbe3d7;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.closeBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.78rem;
+  color: #536860;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  background: #f5f7f6;
+  border: 1px solid #cbd8d1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #102a22;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #154c39;
+  background: #ffffff;
+}
+
+.coordRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.pickBtn {
+  background: #e3f1e7;
+  color: #154c39;
+  border: 1px solid #b8d8c4;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pickBtn:hover {
+  background: #d0e8d7;
+}
+
+.specsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.specChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd8d1;
+  font-size: 0.76rem;
+  cursor: pointer;
+  color: #536860;
+  background: #f5f7f6;
+}
+
+.specChipActive {
+  background: #154c39;
+  border-color: #154c39;
+  color: #ffffff;
+}
+
+.calcBanner {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #e3f1e7;
+  border: 1px solid #c7e0cf;
+  font-size: 0.8rem;
+}
+
+.calcItem span {
+  display: block;
+  color: #466356;
+  font-size: 0.72rem;
+}
+
+.calcItem strong {
+  color: #154c39;
+  font-size: 0.98rem;
+}
+
+.errorBox {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.cancelBtn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd8d1;
+  color: #536860;
+  background: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.submitBtn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #154c39;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.submitBtn:hover {
+  background: #0f3a2b;
+}
+
+.submitBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .grid2,
+  .grid3,
+  .calcBanner {
+    grid-template-columns: 1fr;
+  }
+}

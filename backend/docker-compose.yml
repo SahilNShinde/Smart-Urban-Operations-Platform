@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: suop_postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: suop_user
+      POSTGRES_PASSWORD: suop_password
+      POSTGRES_DB: suop_hospitals
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./sql/init_postgis.sql:/docker-entrypoint-initdb.d/01_init_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suop_user -d suop_hospitals"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: suop_hospital_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://suop_user:suop_password@postgres:5432/suop_hospitals
+      DEMO_MODE: "true"
+      DEMO_TICK_SECONDS: "12"
+      PENDING_RESERVATION_TTL_SECONDS: "300"
+      CONFIRMED_HOLD_TTL_SECONDS: "1200"
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgis_data:

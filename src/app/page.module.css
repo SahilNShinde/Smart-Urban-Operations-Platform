@@ -72,3 +72,32 @@
   border-radius: 12px;
   overflow: hidden;
 }
+
+/* Flood & Weather page independent scrolling */
+.floodWeatherPageScroll {
+  height: calc(100vh - 80px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  position: relative;
+}
+
+.floodWeatherPageScroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.floodWeatherPageScroll::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 8px;
+}
+
+.floodWeatherPageScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.floodWeatherPageScroll .dashboard {
+  height: auto;
+  min-height: 100%;
+}

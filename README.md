@@ -82,6 +82,10 @@ To integrate a real interactive map:
 
 ---
 
+## ETA prototype
+
+The [standalone Python ETA API](ambulance/borivali-bandra-backend/README.md) serves historical passenger-car travel times for Borivali and Bandra in both directions. The dashboard currently uses its own mock data. The [ambulance ETA demo model](ambulance/ambulance-eta-model.json) was trained on synthetic trips.
+
 ## License
 
-MIT License
+The project code uses the MIT License. The ETA backend's [data and data-derived artifacts](ambulance/borivali-bandra-backend/README.md#data-and-license) use CC BY-NC 4.0.

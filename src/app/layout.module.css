@@ -17,3 +17,15 @@
   padding: 16px;
   background-color: var(--bg-color);
 }
+
+/* The feature workspaces provide their own toolbars. */
+.appContainer:has(:is([data-ambulance-care], [data-hospital-command], [data-traffic-analytics])) > header,
+.mainWrapper:has(:is([data-ambulance-care], [data-hospital-command], [data-traffic-analytics])) > aside {
+  display: none;
+}
+
+.mainContent:has(:is([data-ambulance-care], [data-hospital-command], [data-traffic-analytics])) {
+  min-width: 0;
+  padding: 0;
+  background: #f3f6f2;
+}

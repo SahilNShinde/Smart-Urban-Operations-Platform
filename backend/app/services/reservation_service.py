@@ -18,7 +18,8 @@ from app.schemas import (
     ReservationOut,
 )
 from app.services.hospital_service import recalculate_hospital_availability
-from app.services.ranking import haversine_km, rank_hospitals
+from app.services.mapbox import hospital_directions
+from app.services.ranking import rank_hospitals
 
 
 def ensure_utc(dt: Optional[datetime]) -> Optional[datetime]:
@@ -78,17 +79,28 @@ def _emergency_to_out(
     )
 
 
+def confirmed_hold_until(now: datetime, eta_minutes: float) -> datetime:
+    """Reserve through projected arrival plus the configured handover allowance."""
+    try:
+        return now + timedelta(
+            minutes=eta_minutes, seconds=get_settings().CONFIRMED_HOLD_TTL_SECONDS
+        )
+    except OverflowError as exc:
+        raise HTTPException(422, "ETA exceeds the supported reservation date range.") from exc
+
+
 def release_expired_reservations(db: Session) -> List[ReservationOut]:
     """Automatically expires stale PENDING and unfulfilled CONFIRMED holds and frees beds."""
     now = utcnow()
     released: List[ReservationOut] = []
 
     with db_runtime.write_lock:
-        active_rows = (
-            db.query(Reservation)
-            .filter(Reservation.status.in_(["PENDING", "CONFIRMED"]))
-            .all()
+        due = db.query(Reservation).filter(
+            Reservation.status.in_(["PENDING", "CONFIRMED"]), Reservation.expires_at <= now
         )
+        if db_runtime.is_postgres:
+            due = due.with_for_update()
+        active_rows = due.all()
         hosp_ids = {r.hospital_id for r in active_rows}
         hospitals = {
             h.hospital_id: h
@@ -194,6 +206,8 @@ def create_emergency_request(
             )
             db.add(amb)
         else:
+            if amb.active_request_id and amb.status in ("DISPATCHED", "EN_ROUTE"):
+                raise HTTPException(409, "Ambulance already has an active incident.")
             amb.latitude = payload.patient_latitude
             amb.longitude = payload.patient_longitude
             amb.location = make_wkt_point(payload.patient_longitude, payload.patient_latitude)
@@ -338,6 +352,11 @@ def create_reservation_request(
                 detail=f"Hospital cannot fulfill required specialization '{emg.required_specialization}' or facility constraints.",
             )
 
+        directions = hospital_directions(emg.patient_latitude, emg.patient_longitude, hospital)
+        route_eta = directions["eta_minutes"] if directions else None
+        if payload.expected_route_eta_minutes is not None and payload.expected_route_eta_minutes != route_eta:
+            raise HTTPException(409, "The live route ETA changed or is unavailable. Review the updated ETA and try again.")
+
         ttl = payload.ttl_seconds or settings.PENDING_RESERVATION_TTL_SECONDS
         res = Reservation(
             reservation_id=f"RES-{uuid.uuid4().hex[:8].upper()}",
@@ -347,7 +366,7 @@ def create_reservation_request(
             requires_icu=emg.requires_icu,
             required_specialization=emg.required_specialization,
             distance_km=matched.distance_km,
-            eta_minutes=matched.eta_minutes,
+            eta_minutes=route_eta if route_eta is not None else matched.eta_minutes,
             suitability_score=matched.suitability_score,
             status="PENDING",
             bed_code=None,
@@ -366,7 +385,6 @@ def create_reservation_request(
 
 def accept_reservation(db: Session, reservation_id: str) -> ReservationOut:
     """Atomically locks hospital & reservation rows, prevents double booking, and reserves the bed."""
-    settings = get_settings()
     release_expired_reservations(db)
     now = utcnow()
 
@@ -449,7 +467,7 @@ def accept_reservation(db: Session, reservation_id: str) -> ReservationOut:
         res.status = "CONFIRMED"
         res.bed_code = f"{prefix}-{slot_num:02d}"
         res.confirmed_at = now
-        res.expires_at = now + timedelta(seconds=settings.CONFIRMED_HOLD_TTL_SECONDS)
+        res.expires_at = confirmed_hold_until(now, res.eta_minutes)
         res.ambulance_notified = True
         res.updated_at = now
 
@@ -488,8 +506,7 @@ def accept_reservation(db: Session, reservation_id: str) -> ReservationOut:
             amb.target_hospital_id = hospital.hospital_id
             amb.active_request_id = res.request_id
             amb.status = "EN_ROUTE"
-            dist = haversine_km(amb.latitude, amb.longitude, hospital.latitude, hospital.longitude)
-            amb.eta_minutes = round((dist * 1.28 / settings.DEFAULT_AMBULANCE_SPEED_KMH) * 60.0 + 1.5, 1)
+            amb.eta_minutes = res.eta_minutes
             amb.updated_at = now
 
         db.commit()

@@ -11,6 +11,7 @@ load_dotenv(BASE_DIR / ".env", encoding="utf-8-sig")
 
 class Settings:
     def __init__(self) -> None:
+        self.MAPBOX_ACCESS_TOKEN = os.getenv("MAPBOX_ACCESS_TOKEN", "").strip()
         self.DATABASE_URL: str = os.getenv(
             "DATABASE_URL",
             "postgresql+psycopg2://suop_user:suop_password@localhost:5432/suop_hospitals",
@@ -20,6 +21,7 @@ class Settings:
             str(BASE_DIR / "hospital_demo.db"),
         )
         self.DEMO_MODE: bool = os.getenv("DEMO_MODE", "true").lower() in ("1", "true", "yes")
+        self.SIMULATE_AMBULANCE_MOVEMENT = os.getenv("SIMULATE_AMBULANCE_MOVEMENT", "false").lower() in ("1", "true", "yes")
         self.DEMO_TICK_SECONDS: int = int(os.getenv("DEMO_TICK_SECONDS", "12"))
         self.PENDING_RESERVATION_TTL_SECONDS: int = int(
             os.getenv("PENDING_RESERVATION_TTL_SECONDS", "300")
@@ -30,6 +32,7 @@ class Settings:
         self.DEFAULT_AMBULANCE_SPEED_KMH: float = float(
             os.getenv("DEFAULT_AMBULANCE_SPEED_KMH", "24.0")
         )
+        self.AVAILABILITY_MAX_AGE_MINUTES = int(os.getenv("AVAILABILITY_MAX_AGE_MINUTES", "60"))
         raw_origins = os.getenv(
             "CORS_ORIGINS",
             "http://localhost:3000,http://127.0.0.1:3000",

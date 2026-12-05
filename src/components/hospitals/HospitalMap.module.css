@@ -67,3 +67,28 @@
   display: inline-block;
   flex-shrink: 0;
 }
+
+@media (max-width: 640px) {
+  .mapWrapper { height: 320px; }
+}
+
+.legend[hidden] { display: none; }
+
+.preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: #a8d1db url('/hospital-command/mumbai-preview.png') center / cover no-repeat;
+}
+
+.preview span {
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: white;
+  color: #102a22;
+  font-size: .8rem;
+  font-weight: 600;
+  text-align: center;
+}

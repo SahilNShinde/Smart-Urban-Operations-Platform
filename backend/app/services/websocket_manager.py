@@ -51,3 +51,4 @@ class ConnectionManager:
 
 
 ws_manager = ConnectionManager()
+simulation_ws_manager = ConnectionManager()

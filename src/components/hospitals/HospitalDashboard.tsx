@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   Activity,
   Ambulance,
@@ -28,6 +29,7 @@ import {
   cancelReservation,
   checkinReservation,
   fetchHospitalSnapshot,
+  formatHoldExpiry,
   registerHospital,
   rejectReservation,
   triggerDemoTick,
@@ -297,13 +299,11 @@ export function HospitalDashboard() {
   const overview = snapshot?.overview;
 
   return (
-    <div className={styles.container}>
+    <div data-hospital-command className={styles.container}>
       {/* Deep Forest Green Header Bar */}
       <div className={styles.topBar}>
         <div className={styles.brandCrumb}>
-          <span className={styles.brandStrong}>Urban Operations</span>
-          <span className={styles.brandSlash}>/</span>
-          <span className={styles.brandSub}>Hospital care &amp; bed command</span>
+          <Link href="/" className={styles.brandStrong}>Smart Urban Operations</Link>
           {overview?.demo_mode && (
             <span
               className={styles.demoBanner}
@@ -341,7 +341,7 @@ export function HospitalDashboard() {
 
       {/* Page Title & Mint Corridor Strip */}
       <div className={styles.headingBlock}>
-        <h2 className={styles.pageTitle}>Find &amp; manage hospital beds</h2>
+        <h1 className={styles.pageTitle}>Find &amp; manage hospital beds</h1>
         <p className={styles.subtitle}>
           Monitor real-time capacity across Mumbai, coordinate ambulance handovers, and confirm emergency bed reservations.
         </p>
@@ -495,7 +495,7 @@ export function HospitalDashboard() {
       </div>
 
       {/* Interactive Hospital Map */}
-      <Card title="Mumbai Hospital Location Map">
+      <Card title="Mumbai Hospital Location Map" className={styles.mapCard}>
         <HospitalMap
           hospitals={snapshot?.hospitals || []}
           emergencies={snapshot?.emergencies || []}
@@ -516,15 +516,15 @@ export function HospitalDashboard() {
         >
           <div className={styles.warningNote}>
             <ShieldAlert size={14} style={{ display: 'inline', marginRight: 6 }} />
-            <strong>Safety Rule:</strong> A bed is <strong>NOT</strong> confirmed just because
-            it appears vacant. Hospital operator acceptance atomically locks the bed and notifies
-            the ambulance dashboard; expired or cancelled holds are auto-released.
+            <strong>Safety rule</strong>
+            <p>A vacant bed requires operator approval. Approval locks the bed and notifies the ambulance team.
+              Expired or cancelled holds are released automatically.</p>
           </div>
 
           <div className={styles.queueList}>
             {(!snapshot?.reservations || snapshot.reservations.length === 0) && (
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
-                No reservation requests yet. Dispatch an emergency and request a bed above.
+                No reservation requests yet. Incoming requests from ambulance dispatch appear here live.
               </div>
             )}
             {snapshot?.reservations.map((res) => (
@@ -553,6 +553,9 @@ export function HospitalDashboard() {
                     <span style={{ color: '#b45309', fontWeight: 600 }}>
                       Expires in: {formatCountdown(res.expires_at, nowMs)}
                     </span>
+                  )}
+                  {res.status === 'CONFIRMED' && (
+                    <span>Hold until <time dateTime={res.expires_at}>{formatHoldExpiry(res.expires_at)}</time></span>
                   )}
                 </div>
 
@@ -608,10 +611,12 @@ export function HospitalDashboard() {
         </Card>
 
         <Card
-          title="Ambulance Dashboard — Hospital Confirmation Feed"
+          title="Ambulance Dashboard"
           action={<Badge variant="blue">{snapshot?.ambulances.length ?? 0} Units</Badge>}
         >
+          <div className={styles.feedTitle}><Ambulance size={17} aria-hidden="true" /> Hospital Confirmation Feed</div>
           <div className={styles.queueList}>
+            {snapshot?.ambulances.length === 0 && <p className={styles.subtitle}>No ambulance units awaiting hospital confirmation.</p>}
             {snapshot?.ambulances.map((amb) => (
               <div key={amb.ambulance_id} className={styles.ambCard}>
                 <div className={styles.resHeader}>
@@ -718,6 +723,15 @@ export function HospitalDashboard() {
                   </td>
                 </tr>
               )}
+              {!loading && filteredHospitals.length === 0 && (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '24px' }}>
+                    {snapshot?.hospitals.length
+                      ? 'No hospitals match the current filters.'
+                      : 'No hospitals registered yet. Click "Register Hospital" above to onboard a live facility.'}
+                  </td>
+                </tr>
+              )}
               {!loading &&
                 filteredHospitals.map((h) => {
                   const occColor =
@@ -742,6 +756,9 @@ export function HospitalDashboard() {
                           </Badge>
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
                             ER: {h.emergency_status}
+                          </span>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+                            Updated {new Date(h.updated_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
                           </span>
                         </div>
                       </td>

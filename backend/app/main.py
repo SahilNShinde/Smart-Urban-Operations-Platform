@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import db_runtime, session_scope
-from app.routers import emergencies, hospitals, reservations, ws
+from app.routers import emergencies, hospitals, reservations, simulation, traffic, ws
 from app.seed import seed_initial_data
 from app.services.demo_simulator import simulate_demo_tick
 from app.services.hospital_service import build_snapshot
@@ -58,8 +58,9 @@ async def _background_expiry_and_demo_loop() -> None:
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     db_runtime.init()
     db_runtime.create_tables()
-    with session_scope() as db:
-        seed_initial_data(db, is_demo=db_runtime.demo_mode)
+    if db_runtime.demo_mode:
+        with session_scope() as db:
+            seed_initial_data(db)
 
     task = asyncio.create_task(_background_expiry_and_demo_loop())
     logger.info(
@@ -91,12 +92,13 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.CORS_ORIGINS + ["*"],
-        allow_credentials=True,
+        allow_origins=settings.CORS_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
+    app.include_router(traffic.router)
+    app.include_router(simulation.router)
     app.include_router(hospitals.router)
     app.include_router(emergencies.router)
     app.include_router(reservations.router)

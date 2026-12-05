@@ -53,6 +53,7 @@ export interface HospitalOverviewStats {
 }
 
 export interface ScoreBreakdown {
+  capacity_score: number;
   distance_score: number;
   emergency_bed_score: number;
   icu_score: number;
@@ -62,6 +63,10 @@ export interface ScoreBreakdown {
 }
 
 export interface RankedHospital {
+  eta_source: string;
+  occupancy_rate: number;
+  availability_updated_at: string;
+  reason: string;
   rank: number;
   hospital_id: string;
   name: string;
@@ -85,6 +90,9 @@ export interface RankedHospital {
 }
 
 export interface HospitalRankingResponse {
+  selected_hospital_id: string | null;
+  stale_count: number;
+  requires_dispatcher_confirmation: boolean;
   patient_latitude: number;
   patient_longitude: number;
   required_specialization: string;
@@ -185,6 +193,19 @@ export interface HospitalBedUpdatePayload {
   emergency_status?: EmergencyStatus;
 }
 
+const holdExpiryFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+export function formatHoldExpiry(expiresAt: string): string {
+  return holdExpiryFormatter.format(new Date(expiresAt)) + ' IST';
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_HOSPITAL_API_URL || 'http://127.0.0.1:8000';
 
@@ -281,6 +302,7 @@ export function createReservation(payload: {
   request_id: string;
   hospital_id: string;
   ttl_seconds?: number;
+  expected_route_eta_minutes?: number;
 }): Promise<Reservation> {
   return apiRequest<Reservation>('/api/reservations', {
     method: 'POST',
@@ -333,4 +355,16 @@ export function triggerDemoTick(): Promise<{ status: string; demo_mode: boolean 
     '/api/hospitals/simulate-tick',
     { method: 'POST' }
   );
+}
+
+export function updateAmbulanceLocation(
+  ambulanceId: string,
+  payload: { request_id: string; latitude: number; longitude: number },
+  signal?: AbortSignal,
+): Promise<{ eta_minutes: number | null; eta_source: string | null }> {
+  return apiRequest(`/api/ambulances/${encodeURIComponent(ambulanceId)}/location`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+    signal,
+  });
 }

@@ -65,6 +65,7 @@ export function HospitalMap({
   const onPickRef = useRef(onPickCoords);
   const onSelectHospitalRef = useRef(onSelectHospital);
   const [mapReady, setMapReady] = useState(false);
+  const [basemap, setBasemap] = useState<"loading" | "ready" | "unavailable">("loading");
 
   pickTargetRef.current = pickTarget;
   onPickRef.current = onPickCoords;
@@ -98,22 +99,33 @@ export function HospitalMap({
       L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
 
       const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim();
-      if (mapboxToken) {
-        L.tileLayer(
-          `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(mapboxToken)}`,
-          {
-            attribution: '&copy; Mapbox &copy; OpenStreetMap',
-            tileSize: 512,
-            zoomOffset: -1,
-            maxZoom: 19,
+      const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      });
+      const primary = mapboxToken
+        ? L.tileLayer(
+            `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(mapboxToken)}`,
+            { attribution: '&copy; Mapbox &copy; OpenStreetMap', tileSize: 512, zoomOffset: -1, maxZoom: 19 }
+          )
+        : osm;
+      osm.on('tileload', () => setBasemap('ready'));
+      let osmLoaded = false;
+      osm.on('tileload', () => { osmLoaded = true; });
+      osm.on('load', () => {
+        if (!osmLoaded) setBasemap('unavailable');
+      });
+      if (primary !== osm) {
+        let loaded = false;
+        primary.on('tileload', () => { loaded = true; setBasemap('ready'); });
+        primary.once('load', () => {
+          if (!loaded) {
+            primary.remove();
+            osm.addTo(map);
           }
-        ).addTo(map);
-      } else {
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }).addTo(map);
+        });
       }
+      primary.addTo(map);
 
       const group = L.layerGroup().addTo(map);
       map.on('click', (e: LType.LeafletMouseEvent) => {
@@ -308,7 +320,7 @@ export function HospitalMap({
 
   return (
     <div className={styles.mapWrapper}>
-      {pickTarget && (
+      {pickTarget && basemap === "ready" && (
         <div className={styles.pickBanner}>
           Click anywhere on the map to set{' '}
           {pickTarget === 'incident' ? 'Emergency Incident' : 'New Hospital'} coordinates
@@ -317,9 +329,14 @@ export function HospitalMap({
       <div
         ref={containerRef}
         className={styles.mapCanvas}
-        style={{ cursor: pickTarget ? 'crosshair' : 'grab', minHeight: 460 }}
+        style={{ cursor: pickTarget ? 'crosshair' : 'grab' }}
       />
-      <div className={styles.legend}>
+      {basemap !== "ready" && (
+        <div className={styles.preview} role="status">
+          <span>{basemap === "loading" ? "Loading Mumbai map…" : "Live map unavailable · Mumbai preview"}</span>
+        </div>
+      )}
+      <div className={styles.legend} hidden={basemap !== "ready"}>
         <div className={styles.legendTitle}>Hospital Readiness</div>
         <div className={styles.legendRow}>
           <span className={styles.dot} style={{ background: '#16a34a' }} /> Ready

@@ -1,6 +1,12 @@
 from __future__ import annotations
 
 import math
+from datetime import timezone, timedelta
+
+from app.config import get_settings
+from app.models import utcnow
+from app.services.mapbox import hospital_etas
+from app.services.traffic import travel_estimate, zone_at
 from typing import List, Tuple
 
 from sqlalchemy import func
@@ -73,9 +79,14 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
         db, req.latitude, req.longitude, req.max_distance_km
     )
 
+    now = utcnow()
+    origin = zone_at(req.latitude, req.longitude)
+    max_age = timedelta(minutes=get_settings().AVAILABILITY_MAX_AGE_MINUTES)
+    stale_count = 0
     excluded_count = 0
     scored: List[Tuple[float, RankedHospitalOut]] = []
 
+    eligible = []
     for h, dist_km in candidates_with_dist:
         # Exclude inactive hospitals & hospitals missing required emergency/ICU/specialization facilities
         if h.emergency_status != "Active" or h.readiness_status == "Offline":
@@ -91,9 +102,32 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
             excluded_count += 1
             continue
 
-        # ETA model: road detour factor 1.28x geodesic + 2.5 min dispatch/handoff buffer
-        road_km = dist_km * 1.28
-        eta_minutes = round((road_km / req.traffic_speed_kmh) * 60.0 + 2.5, 1)
+        updated = h.updated_at
+        if updated and updated.tzinfo is None:
+            updated = updated.replace(tzinfo=timezone.utc)
+        if not updated or not timedelta(0) <= now - updated <= max_age:
+            excluded_count += 1
+            stale_count += 1
+            continue
+        if not 0 <= h.occupied_beds <= h.total_beds or h.total_beds <= 0:
+            excluded_count += 1
+            continue
+        eligible.append((h, dist_km, updated))
+
+    route_minutes = hospital_etas(req.latitude, req.longitude, [h for h, _, _ in eligible])
+    for h, dist_km, updated in eligible:
+        occupancy = h.occupied_beds / h.total_beds
+        capacity_score = 100 * (1 - occupancy)
+        if h.hospital_id in route_minutes:
+            eta_minutes = route_minutes[h.hospital_id]
+            if eta_minutes is None:
+                excluded_count += 1
+                continue
+            eta_source = "Mapbox driving traffic"
+        else:
+            eta_minutes, eta_source = travel_estimate(
+                origin, zone_at(h.latitude, h.longitude), now, dist_km, req.traffic_speed_kmh
+            )
 
         # Normalized scoring components (0..100 each, weighted sum = 100)
         distance_score = max(0.0, 100.0 * math.exp(-dist_km / 10.0))
@@ -112,15 +146,7 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
         specialization_score = 100.0 if exact_spec else 75.0
         readiness_score = READINESS_WEIGHTS.get(h.readiness_status, 0.5) * 100.0
 
-        suitability_score = round(
-            0.28 * distance_score
-            + 0.22 * eta_score
-            + 0.20 * emergency_bed_score
-            + (0.14 if req.requires_icu else 0.08) * icu_score
-            + (0.10 if req.requires_icu else 0.12) * specialization_score
-            + (0.06 if req.requires_icu else 0.10) * readiness_score,
-            2,
-        )
+        suitability_score = round(0.60 * eta_score + 0.40 * capacity_score, 2)
 
         facilities = [f"ER Beds: {h.available_emergency_beds}/{h.total_emergency_beds}"]
         if h.available_icu_beds > 0:
@@ -129,6 +155,12 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
 
         item = RankedHospitalOut(
             rank=0,
+            eta_source=eta_source,
+            occupancy_rate=round(occupancy, 4),
+            availability_updated_at=updated,
+            reason=(f"ETA {eta_minutes} min ({eta_score:.1f}/100, weight 60%); "
+                    f"{occupancy:.0%} occupied ({capacity_score:.1f}/100 capacity, weight 40%)."),
+
             hospital_id=h.hospital_id,
             name=h.name,
             city=h.city,
@@ -138,6 +170,7 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
             eta_minutes=eta_minutes,
             suitability_score=suitability_score,
             score_breakdown=ScoreBreakdown(
+                capacity_score=round(capacity_score, 1),
                 distance_score=round(distance_score, 1),
                 emergency_bed_score=round(emergency_bed_score, 1),
                 icu_score=round(icu_score, 1),
@@ -158,12 +191,14 @@ def rank_hospitals(db: Session, req: HospitalRankRequest) -> HospitalRankingResp
         )
         scored.append((suitability_score, item))
 
-    scored.sort(key=lambda pair: (-pair[0], pair[1].distance_km))
+    scored.sort(key=lambda pair: (-pair[0], pair[1].eta_minutes, pair[1].hospital_id))
     ranked = [pair[1] for pair in scored[: req.limit]]
     for idx, entry in enumerate(ranked, start=1):
         entry.rank = idx
 
     return HospitalRankingResponse(
+        stale_count=stale_count,
+        selected_hospital_id=ranked[0].hospital_id if ranked else None,
         patient_latitude=req.latitude,
         patient_longitude=req.longitude,
         required_specialization=req.required_specialization,

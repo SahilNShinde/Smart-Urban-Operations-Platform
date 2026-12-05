@@ -22,14 +22,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    volumes:
+      - ../ambulance/borivali-bandra-backend:/ambulance/borivali-bandra-backend:ro
     container_name: suop_hospital_api
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
+      MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN:-}
       DATABASE_URL: postgresql+psycopg2://suop_user:suop_password@postgres:5432/suop_hospitals
-      DEMO_MODE: "true"
+      DEMO_MODE: ${DEMO_MODE:-true}
+      SIMULATE_AMBULANCE_MOVEMENT: ${SIMULATE_AMBULANCE_MOVEMENT:-false}
       DEMO_TICK_SECONDS: "12"
       PENDING_RESERVATION_TTL_SECONDS: "300"
       CONFIRMED_HOLD_TTL_SECONDS: "1200"

@@ -78,3 +78,5 @@ $dataset = 'C:/path/to/uber'
 python ./train_borivali_bandra.py $dataset
 python ./train_borivali_bandra.py $dataset --reverse
 ```
+
+The decision engine also uses `traffic-zones.geojson`, the 13 matching polygons extracted from the same Uber Movement Mumbai hexcluster file. The source attribution and CC BY-NC 4.0 terms above apply.

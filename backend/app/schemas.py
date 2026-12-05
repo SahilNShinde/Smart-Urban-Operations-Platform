@@ -108,6 +108,7 @@ class HospitalRankRequest(BaseModel):
 
 
 class ScoreBreakdown(BaseModel):
+    capacity_score: float
     distance_score: float
     emergency_bed_score: float
     icu_score: float
@@ -117,6 +118,10 @@ class ScoreBreakdown(BaseModel):
 
 
 class RankedHospitalOut(BaseModel):
+    eta_source: str
+    occupancy_rate: float
+    availability_updated_at: datetime
+    reason: str
     rank: int
     hospital_id: str
     name: str
@@ -140,6 +145,9 @@ class RankedHospitalOut(BaseModel):
 
 
 class HospitalRankingResponse(BaseModel):
+    stale_count: int
+    selected_hospital_id: Optional[str]
+    requires_dispatcher_confirmation: bool = True
     patient_latitude: float
     patient_longitude: float
     required_specialization: str
@@ -147,6 +155,13 @@ class HospitalRankingResponse(BaseModel):
     spatial_engine: str
     excluded_count: int
     ranked_hospitals: List[RankedHospitalOut]
+
+
+class AmbulanceLocationUpdate(BaseModel):
+    request_id: str = Field(..., min_length=2, max_length=36)
+    latitude: float = Field(..., ge=-90, le=90)
+    longitude: float = Field(..., ge=-180, le=180)
+    eta_minutes: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 class EmergencyCreateRequest(BaseModel):
@@ -177,6 +192,7 @@ class EmergencyRequestOut(BaseModel):
 
 
 class ReservationCreateRequest(BaseModel):
+    expected_route_eta_minutes: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     request_id: str = Field(..., min_length=2, max_length=36)
     hospital_id: str = Field(..., min_length=2, max_length=32)
     ttl_seconds: Optional[int] = Field(default=None, ge=15, le=3600)

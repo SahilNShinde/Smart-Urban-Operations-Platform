@@ -5,6 +5,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import db_runtime
 from app.models import Ambulance, Hospital, make_wkt_point, utcnow
 from app.services.hospital_service import build_snapshot, recalculate_hospital_availability
@@ -53,22 +54,23 @@ def simulate_demo_tick(db: Session) -> Optional[dict]:
         chosen.is_simulated = True
         recalculate_hospital_availability(chosen)
 
-        # Nudge EN_ROUTE ambulances slightly closer to target hospital
-        en_route = (
-            db.query(Ambulance)
-            .filter(Ambulance.status == "EN_ROUTE", Ambulance.target_hospital_id.isnot(None))
-            .all()
-        )
-        hosp_map = {h.hospital_id: h for h in hospitals}
-        for amb in en_route:
-            target = hosp_map.get(amb.target_hospital_id or "")
-            if target is not None:
-                amb.latitude = round(amb.latitude + (target.latitude - amb.latitude) * 0.12, 6)
-                amb.longitude = round(amb.longitude + (target.longitude - amb.longitude) * 0.12, 6)
-                amb.location = make_wkt_point(amb.longitude, amb.latitude)
-                if amb.eta_minutes is not None and amb.eta_minutes > 1.0:
-                    amb.eta_minutes = round(max(1.0, amb.eta_minutes - 0.6), 1)
-                amb.updated_at = utcnow()
+        if get_settings().SIMULATE_AMBULANCE_MOVEMENT:
+            # Nudge EN_ROUTE ambulances slightly closer to target hospital
+            en_route = (
+                db.query(Ambulance)
+                .filter(Ambulance.status == "EN_ROUTE", Ambulance.target_hospital_id.isnot(None))
+                .all()
+            )
+            hosp_map = {h.hospital_id: h for h in hospitals}
+            for amb in en_route:
+                target = hosp_map.get(amb.target_hospital_id or "")
+                if target is not None:
+                    amb.latitude = round(amb.latitude + (target.latitude - amb.latitude) * 0.12, 6)
+                    amb.longitude = round(amb.longitude + (target.longitude - amb.longitude) * 0.12, 6)
+                    amb.location = make_wkt_point(amb.longitude, amb.latitude)
+                    if amb.eta_minutes is not None and amb.eta_minutes > 1.0:
+                        amb.eta_minutes = round(max(1.0, amb.eta_minutes - 0.6), 1)
+                    amb.updated_at = utcnow()
 
         db.commit()
         snapshot = build_snapshot(db)

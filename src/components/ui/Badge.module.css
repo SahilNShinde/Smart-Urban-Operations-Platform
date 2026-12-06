@@ -3,35 +3,35 @@
   align-items: center;
   justify-content: center;
   padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  font-weight: 600;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
 .green {
-  background-color: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  background-color: #dfeee1;
+  color: #075943;
 }
 
 .yellow {
-  background-color: rgba(234, 179, 8, 0.2);
-  color: #facc15;
+  background-color: #fef3c7;
+  color: #92400e;
 }
 
 .orange {
-  background-color: rgba(249, 115, 22, 0.2);
-  color: #fb923c;
+  background-color: #ffedd5;
+  color: #9a3412;
 }
 
 .red {
-  background-color: rgba(239, 68, 68, 0.2);
-  color: #f87171;
+  background-color: #fee2e2;
+  color: #991b1b;
 }
 
 .blue {
-  background-color: rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
+  background-color: #e2eff5;
+  color: #164e63;
 }

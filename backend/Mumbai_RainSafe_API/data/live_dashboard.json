@@ -1,0 +1,2227 @@
+{
+  "mode": "live",
+  "source": "Open-Meteo",
+  "timestamp": "2026-12-05T01:00:00+05:30",
+  "timezone": "Asia/Kolkata",
+  "primary_score": "WRS",
+  "experimental": true,
+  "thresholds": {
+    "Green": 0.0,
+    "Yellow": 0.25,
+    "Orange": 0.45,
+    "Red": 0.75
+  },
+  "risk_counts": {
+    "Green": 9,
+    "Yellow": 0,
+    "Orange": 0,
+    "Red": 0
+  },
+  "zones": [
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.6793903697,
+      "DSI": 0.204355103,
+      "WDSF": 0.1883737022,
+      "CSI": 0.5837440603,
+      "WRS": 0.0,
+      "ml_wrs_raw": 6.45163e-05,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Geographical conditions increase susceptibility during rainfall."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.5471125157,
+      "DSI": 0.634331253,
+      "WDSF": 0.1883737022,
+      "CSI": 0.5467179611,
+      "WRS": 0.0,
+      "ml_wrs_raw": 5.2577e-06,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Geographical conditions increase susceptibility during rainfall."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.3822610814,
+      "DSI": 0.4577235159,
+      "WDSF": 0.1883737022,
+      "CSI": 0.3865795758,
+      "WRS": 0.0,
+      "ml_wrs_raw": -1.09294e-05,
+      "ml_wrs": 0.0,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.3403742396,
+      "DSI": 0.8669890267,
+      "WDSF": 0.1883737022,
+      "CSI": 0.418552584,
+      "WRS": 0.0,
+      "ml_wrs_raw": 1.98537e-05,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Mapped drainage characteristics indicate higher susceptibility."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.6095512485,
+      "DSI": 0.1716794031,
+      "WDSF": 0.5835710895,
+      "CSI": 0.5384525469,
+      "WRS": 0.0,
+      "ml_wrs_raw": 1.67062e-05,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Geographical conditions increase susceptibility during rainfall."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.5454439126,
+      "DSI": 0.8714891235,
+      "WDSF": 0.2345168069,
+      "CSI": 0.5851740621,
+      "WRS": 0.0,
+      "ml_wrs_raw": 3.7578e-05,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Geographical conditions increase susceptibility during rainfall.",
+          "Mapped drainage characteristics indicate higher susceptibility."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.22,
+      "DSI": 0.3763848285,
+      "WDSF": 0.2345168069,
+      "CSI": 0.2456022448,
+      "WRS": 0.0,
+      "ml_wrs_raw": -4.33196e-05,
+      "ml_wrs": 0.0,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.3401731839,
+      "DSI": 0.2733466504,
+      "WDSF": 0.0,
+      "CSI": 0.3158740112,
+      "WRS": 0.0,
+      "ml_wrs_raw": -2.13483e-05,
+      "ml_wrs": 0.0,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "rainfall_3hr_mm": 0.0,
+      "rainfall_6hr_mm": 0.0,
+      "rainfall_24hr_mm": 0.0,
+      "rainfall_48hr_mm": 0.0,
+      "RSI": 0.0,
+      "GSI": 0.2202994592,
+      "DSI": 1.0,
+      "WDSF": 1.0,
+      "CSI": 0.3762395673,
+      "WRS": 0.0,
+      "ml_wrs_raw": 1.1868e-06,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green",
+      "ml_risk_level": "Green",
+      "risk_label": "Low",
+      "risk_color": "#22A65B",
+      "risk_explanation": {
+        "reasons": [
+          "No rainfall recorded in the input data over the past 48 hours.",
+          "Mapped drainage characteristics indicate higher susceptibility."
+        ],
+        "advisory": "Low estimated risk. Follow official updates."
+      }
+    }
+  ],
+  "trends": [
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 0,
+      "zone_name": "Bandra",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 6.45163e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 1,
+      "zone_name": "Santacruz",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 5.2577e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 2,
+      "zone_name": "Vile Parle",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 3,
+      "zone_name": "Andheri",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.98537e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 4,
+      "zone_name": "Jogeshwari",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.67062e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 5,
+      "zone_name": "Goregaon",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 3.7578e-05,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 6,
+      "zone_name": "Malad",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 7,
+      "zone_name": "Kandivali",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 0.0,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-03T20:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-03T21:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-03T22:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-03T23:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T00:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T01:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T02:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T03:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T04:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T05:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T06:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T07:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T08:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T09:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T10:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T11:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T12:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T13:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T14:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T15:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T16:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T17:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T18:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    },
+    {
+      "zone_id": 8,
+      "zone_name": "Borivali",
+      "timestamp": "2026-12-04T19:30:00.000Z",
+      "rainfall_1hr_mm": 0.0,
+      "WRS": 0.0,
+      "ml_wrs": 1.1868e-06,
+      "risk_level": "Green"
+    }
+  ]
+}

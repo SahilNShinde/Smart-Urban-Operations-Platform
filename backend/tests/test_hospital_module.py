@@ -595,3 +595,50 @@ def test_simulation_api_and_websocket(client: TestClient) -> None:
         assert reset.json()["selected_result"]["risk_level"] == "High"
         reset_evt = ws.receive_json()
         assert reset_evt["event"] == "simulation_updated"
+
+
+def test_platform_status_and_assistant_integration(client: TestClient) -> None:
+    status_res = client.get("/api/platform/status")
+    assert status_res.status_code == 200
+    status_body = status_res.json()
+    assert status_body["status"] == "ok"
+    apis = status_body["apis"]
+    assert apis["hospitals"]["status"] == "connected"
+    assert apis["traffic"]["zones_count"] >= 5
+    assert apis["eta_models"]["historical_borivali_bandra"] is True
+    assert apis["eta_models"]["synthetic_ambulance_rain_model"] is True
+    assert isinstance(apis["assistant"]["gemini_configured"], bool)
+    assert "AQ." not in status_res.text
+
+    route_q = client.post(
+        "/api/assistant/query",
+        json={"query": "Which route should an ambulance take to the nearest hospital?"},
+    )
+    assert route_q.status_code == 200
+    route_body = route_q.json()
+    assert route_body["engine"] in ("gemini", "live-telemetry")
+    assert "AQ." not in route_q.text
+    assert "Hospitals API" in route_body["apis_queried"]
+    assert "Traffic Analytics API" in route_body["apis_queried"]
+    assert len(route_body["metrics"]) >= 1
+    assert any(lnk["href"] == "/emergency-routes" for lnk in route_body["links"])
+
+    rain_q = client.post(
+        "/api/assistant/query",
+        json={
+            "query": "What happens if rainfall increases by 50% in Andheri?",
+            "history": [{"role": "user", "text": "Show status"}],
+        },
+    )
+    assert rain_q.status_code == 200
+    rain_body = rain_q.json()
+    assert "What-If Rainfall Simulator API" in rain_body["apis_queried"]
+    assert "RainSafe Flood API" in rain_body["apis_queried"]
+    assert "Andheri" in rain_body["answer"]
+
+    from app.services.gemini_assistant import SlidingWindowRateLimiter
+
+    limiter = SlidingWindowRateLimiter(max_requests=2, window_seconds=60.0)
+    assert limiter.allow("127.0.0.1") is True
+    assert limiter.allow("127.0.0.1") is True
+    assert limiter.allow("127.0.0.1") is False

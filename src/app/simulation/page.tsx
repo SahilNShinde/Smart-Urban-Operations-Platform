@@ -19,7 +19,7 @@ const SimulatedRiskMap = dynamic(
   () => import('./SimulatedRiskMap').then((mod) => mod.SimulatedRiskMap),
   {
     ssr: false,
-    loading: () => <div className={styles.mapFrame} aria-label="Loading Mapbox risk map" />,
+    loading: () => <div className={styles.mapFrame} aria-label="Loading Mumbai flood risk map" />,
   }
 );
 
@@ -114,7 +114,7 @@ export default function SimulationPage() {
         applySnapshot(state);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Simulation backend unavailable.');
+        if (active) setError(err instanceof Error ? err.message : 'Unable to load rainfall scenario.');
       });
 
     void fetchLiveMumbaiWeather()
@@ -129,7 +129,11 @@ export default function SimulationPage() {
       if (!active) return;
       socket = new WebSocket(SIMULATION_WS_URL);
       socket.onopen = () => {
-        if (active) setWsConnected(true);
+        if (!active) {
+          socket?.close();
+          return;
+        }
+        setWsConnected(true);
       };
       socket.onmessage = (event) => {
         if (!active) return;
@@ -156,7 +160,7 @@ export default function SimulationPage() {
       };
     }
 
-    connect();
+    const initTimer = setTimeout(connect, 50);
 
     // Refresh live Mapbox corridor ETA & weather every 60 seconds while tab is visible
     const liveRefreshTimer = setInterval(() => {
@@ -168,10 +172,13 @@ export default function SimulationPage() {
 
     return () => {
       active = false;
+      clearTimeout(initTimer);
       clearTimeout(reconnectTimer);
       clearInterval(liveRefreshTimer);
       if (debounceRef.current) clearTimeout(debounceRef.current);
-      socket?.close();
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
     };
   }, [applySnapshot]);
 
@@ -297,7 +304,7 @@ export default function SimulationPage() {
         <div className={styles.navRight}>
           <span className={styles.livePill} role="status">
             <span className={wsConnected ? styles.liveDot : styles.offlineDot} />
-            {wsConnected ? 'Live WebSocket Sync' : 'Connecting Feed…'}
+            {wsConnected ? 'Live Updates Active' : 'Connecting…'}
           </span>
           <span className={styles.langLabel}>English ▾</span>
         </div>
@@ -315,9 +322,9 @@ export default function SimulationPage() {
           <span className={styles.disclosureMeta}>
             {weather?.available
               ? `Live Mumbai weather: ${weather.rain_mmh} mm/h · ${weather.temperature_c ?? '—'}°C`
-              : snapshot?.traffic.mapbox_live
-                ? `Mapbox live corridor: ${snapshot.traffic.corridor_eta_minutes} min`
-                : 'Real-time hydrological & Mapbox layer'}
+              : snapshot?.traffic.corridor_eta_minutes != null
+                ? `Corridor drive time: ${snapshot.traffic.corridor_eta_minutes} min`
+                : 'Live weather & road conditions'}
           </span>
         </div>
 
@@ -542,7 +549,7 @@ export default function SimulationPage() {
                 className={styles.trafficToggle}
                 onClick={() => setShowTrafficLayer((v) => !v)}
               >
-                {showTrafficLayer ? 'Live Mapbox traffic: ON' : 'Live Mapbox traffic: OFF'}
+                {showTrafficLayer ? 'Live road traffic: ON' : 'Live road traffic: OFF'}
               </button>
             </div>
 
@@ -557,7 +564,7 @@ export default function SimulationPage() {
             />
 
             <p className={styles.mapCaption}>
-              Illustrative study boundaries · Click any zone on the Mapbox map to inspect
+              Neighborhood study areas · Click any neighborhood on the map to inspect
             </p>
             <hr className={styles.divider} />
 
@@ -647,7 +654,7 @@ export default function SimulationPage() {
                 snapshot?.traffic.corridor_eta_minutes != null && (
                   <>
                     {' '}
-                    Live Mapbox Borivali–Bandra corridor baseline is{' '}
+                    Current Borivali–Bandra baseline travel time is{' '}
                     {snapshot.traffic.corridor_eta_minutes} min (projected{' '}
                     {selectedResult.projected_corridor_eta_minutes} min under{' '}
                     {selectedResult.delay_multiplier}× waterlogging slowdown).
@@ -664,8 +671,14 @@ export default function SimulationPage() {
             </p>
 
             <div className={styles.advisoryLinks}>
+              <Link href="/flood-weather" className={styles.advisoryLink}>
+                Flood &amp; Weather Watch &nbsp;↗
+              </Link>
+              <Link href="/hospitals" className={styles.advisoryLink}>
+                Hospital bed impact &nbsp;↗
+              </Link>
               <Link href="/traffic" className={styles.advisoryLink}>
-                Live Mapbox traffic &nbsp;↗
+                Traffic Overview &nbsp;↗
               </Link>
               <Link href="/emergency-routes" className={styles.advisoryLink}>
                 Ambulance dispatch &nbsp;→
@@ -675,7 +688,7 @@ export default function SimulationPage() {
         </div>
 
         <footer className={styles.footer}>
-          <span>Mumbai RainSafe &nbsp;/&nbsp; Smart Urban Operations Platform</span>
+          <span>Smart Urban Operations Platform &nbsp;/&nbsp; Mumbai</span>
           <span>
             {snapshot?.simulated_at
               ? `Updated ${new Date(snapshot.simulated_at).toLocaleTimeString('en-IN', {

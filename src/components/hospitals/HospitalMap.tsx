@@ -67,9 +67,11 @@ export function HospitalMap({
   const [mapReady, setMapReady] = useState(false);
   const [basemap, setBasemap] = useState<"loading" | "ready" | "unavailable">("loading");
 
-  pickTargetRef.current = pickTarget;
-  onPickRef.current = onPickCoords;
-  onSelectHospitalRef.current = onSelectHospital;
+  useEffect(() => {
+    pickTargetRef.current = pickTarget;
+    onPickRef.current = onPickCoords;
+    onSelectHospitalRef.current = onSelectHospital;
+  }, [pickTarget, onPickCoords, onSelectHospital]);
 
   useEffect(() => {
     let cancelled = false;

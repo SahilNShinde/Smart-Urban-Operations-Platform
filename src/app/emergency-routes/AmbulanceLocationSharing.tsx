@@ -12,12 +12,7 @@ export function AmbulanceLocationSharing({ ambulanceId, requestId }: {
   const [status, setStatus] = useState('');
 
   useEffect(() => {
-    if (!sharing) return;
-    if (!navigator.geolocation) {
-      setStatus('This browser requires HTTPS or localhost to share location.');
-      setSharing(false);
-      return;
-    }
+    if (!sharing || !navigator.geolocation) return;
 
     const controller = new AbortController();
     let sending = false;
@@ -33,8 +28,8 @@ export function AmbulanceLocationSharing({ ambulanceId, requestId }: {
         }, controller.signal);
         if (controller.signal.aborted) return;
         setStatus(update.eta_source === 'Mapbox Directions'
-          ? 'GPS shared · Mapbox remaining ETA updated'
-          : 'GPS shared · No new route ETA available');
+          ? 'Location shared · Arrival time updated'
+          : 'Location shared · Estimated arrival saved');
       } catch (error) {
         if (!controller.signal.aborted) {
           setStatus(error instanceof Error ? error.message : 'GPS update failed.');
@@ -56,8 +51,18 @@ export function AmbulanceLocationSharing({ ambulanceId, requestId }: {
 
   return <div className={styles.gps}>
     <button type="button" aria-pressed={sharing} onClick={() => {
-      setStatus(sharing ? 'GPS sharing stopped.' : 'Waiting for browser location…');
-      setSharing(!sharing);
+      if (sharing) {
+        setStatus('GPS sharing stopped.');
+        setSharing(false);
+        return;
+      }
+      if (!navigator.geolocation) {
+        setStatus('Location sharing requires browser location permission.');
+        setSharing(false);
+        return;
+      }
+      setStatus('Waiting for browser location…');
+      setSharing(true);
     }}>{sharing ? 'Stop sharing GPS' : 'Share live GPS'}</button>
     {status && <p role="status">{status}</p>}
   </div>;

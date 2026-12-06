@@ -1,0 +1,110 @@
+[
+  {
+    "zone_id": 0,
+    "zone_name": "Bandra",
+    "latitude": 19.0544,
+    "longitude": 72.8406,
+    "elevation_m": 5.0,
+    "distance_to_coast_m": 1777.105213548,
+    "distance_to_nearest_waterway_m": 669.185895764,
+    "drainage_density_km_per_km2": 0.927803,
+    "distance_to_nearest_drain_m": 172.06472,
+    "watershed_drainage_density": 0.5562410433
+  },
+  {
+    "zone_id": 1,
+    "zone_name": "Santacruz",
+    "latitude": 19.081,
+    "longitude": 72.841,
+    "elevation_m": 12.0,
+    "distance_to_coast_m": 1655.4870948343,
+    "distance_to_nearest_waterway_m": 652.891485916,
+    "drainage_density_km_per_km2": 0.613565,
+    "distance_to_nearest_drain_m": 721.089542,
+    "watershed_drainage_density": 0.5562410433
+  },
+  {
+    "zone_id": 2,
+    "zone_name": "Vile Parle",
+    "latitude": 19.1,
+    "longitude": 72.843,
+    "elevation_m": 19.0,
+    "distance_to_coast_m": 2530.5858950194,
+    "distance_to_nearest_waterway_m": 647.2853669957,
+    "drainage_density_km_per_km2": 0.602567,
+    "distance_to_nearest_drain_m": 402.450802,
+    "watershed_drainage_density": 0.5562410433
+  },
+  {
+    "zone_id": 3,
+    "zone_name": "Andheri",
+    "latitude": 19.1197,
+    "longitude": 72.8464,
+    "elevation_m": 19.0,
+    "distance_to_coast_m": 3021.011742892,
+    "distance_to_nearest_waterway_m": 755.9816326485,
+    "drainage_density_km_per_km2": 0.120582,
+    "distance_to_nearest_drain_m": 803.42911,
+    "watershed_drainage_density": 0.5562410433
+  },
+  {
+    "zone_id": 4,
+    "zone_name": "Jogeshwari",
+    "latitude": 19.137,
+    "longitude": 72.849,
+    "elevation_m": 12.0,
+    "distance_to_coast_m": 3876.4003397557,
+    "distance_to_nearest_waterway_m": 136.6269651436,
+    "drainage_density_km_per_km2": 0.894084,
+    "distance_to_nearest_drain_m": 92.043363,
+    "watershed_drainage_density": 0.2853959418
+  },
+  {
+    "zone_id": 5,
+    "zone_name": "Goregaon",
+    "latitude": 19.1663,
+    "longitude": 72.8526,
+    "elevation_m": 12.0,
+    "distance_to_coast_m": 5075.7001918824,
+    "distance_to_nearest_waterway_m": 258.2243496083,
+    "drainage_density_km_per_km2": 0.087279,
+    "distance_to_nearest_drain_m": 789.218248,
+    "watershed_drainage_density": 0.5246172667
+  },
+  {
+    "zone_id": 6,
+    "zone_name": "Malad",
+    "latitude": 19.1874,
+    "longitude": 72.8484,
+    "elevation_m": 19.0,
+    "distance_to_coast_m": 5669.5823880711,
+    "distance_to_nearest_waterway_m": 1007.0566256565,
+    "drainage_density_km_per_km2": 0.684672,
+    "distance_to_nearest_drain_m": 313.658984,
+    "watershed_drainage_density": 0.5246172667
+  },
+  {
+    "zone_id": 7,
+    "zone_name": "Kandivali",
+    "latitude": 19.2045,
+    "longitude": 72.851,
+    "elevation_m": 20.0,
+    "distance_to_coast_m": 5614.0055908976,
+    "distance_to_nearest_waterway_m": 439.307264432,
+    "drainage_density_km_per_km2": 1.349237,
+    "distance_to_nearest_drain_m": 573.901749,
+    "watershed_drainage_density": 0.6853413262
+  },
+  {
+    "zone_id": 8,
+    "zone_name": "Borivali",
+    "latitude": 19.2307,
+    "longitude": 72.8567,
+    "elevation_m": 19.0,
+    "distance_to_coast_m": 6693.2664647882,
+    "distance_to_nearest_waterway_m": 998.8021632562,
+    "drainage_density_km_per_km2": 0.023647,
+    "distance_to_nearest_drain_m": 973.448687,
+    "watershed_drainage_density": 0.0
+  }
+]

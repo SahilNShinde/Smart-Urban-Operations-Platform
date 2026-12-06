@@ -10,10 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import db_runtime, session_scope
-from app.routers import emergencies, hospitals, reservations, simulation, traffic, ws
+from app.routers import emergencies, hospitals, platform, reservations, simulation, traffic, ws
 from app.seed import seed_initial_data
 from app.services.demo_simulator import simulate_demo_tick
 from app.services.hospital_service import build_snapshot
+from app.services.rainsafe_bridge import get_rainsafe_fastapi_app
 from app.services.reservation_service import release_expired_reservations
 from app.services.websocket_manager import ws_manager
 
@@ -99,20 +100,29 @@ def create_app() -> FastAPI:
 
     app.include_router(traffic.router)
     app.include_router(simulation.router)
+    app.include_router(platform.router)
     app.include_router(hospitals.router)
     app.include_router(emergencies.router)
     app.include_router(reservations.router)
     app.include_router(ws.router)
 
+    rainsafe_app = get_rainsafe_fastapi_app()
+    if rainsafe_app is not None:
+        app.mount("/api/flood", rainsafe_app)
+        logger.info("Mounted Mumbai_RainSafe_API at /api/flood")
+
     @app.get("/")
     def root() -> dict:
         return {
-            "service": "Smart Urban Operations Platform - Hospital Management API",
+            "service": "Smart Urban Operations Platform - Operations API",
             "status": "running",
             "docs": "/docs",
             "health": "/health",
             "snapshot": "/api/hospitals/snapshot",
             "websocket": "/ws/hospitals",
+            "platform_status": "/api/platform/status",
+            "assistant": "/api/assistant/query",
+            "rainsafe_api": "/api/flood" if rainsafe_app is not None else None,
         }
 
     @app.get("/health")
@@ -125,6 +135,7 @@ def create_app() -> FastAPI:
             "postgis_enabled": db_runtime.is_postgis,
             "demo_mode": db_runtime.demo_mode,
             "demo_reason": db_runtime.demo_reason,
+            "rainsafe_mounted": rainsafe_app is not None,
         }
 
     return app

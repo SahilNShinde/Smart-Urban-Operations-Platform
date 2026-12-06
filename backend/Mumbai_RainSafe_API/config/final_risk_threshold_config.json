@@ -1,0 +1,111 @@
+{
+    "configuration_version": "1.0",
+    "wrs_version": "2.0",
+    "primary_wrs_variant": "V2B",
+    "primary_target": "waterlogging_risk_score_v2b",
+    "selected_configuration_id": "T2",
+    "selected_configuration_name": "High-risk sensitivity",
+    "baseline_configuration_id": "T0",
+    "alternative_configuration_id": "T3",
+    "baseline_thresholds": {
+        "Green": 0.0,
+        "Yellow": 0.25,
+        "Orange": 0.5,
+        "Red": 0.75
+    },
+    "selected_thresholds": {
+        "Green": 0.0,
+        "Yellow": 0.25,
+        "Orange": 0.45,
+        "Red": 0.75
+    },
+    "risk_order": [
+        "Green",
+        "Yellow",
+        "Orange",
+        "Red"
+    ],
+    "risk_colors": {
+        "Green": "#22A65B",
+        "Yellow": "#EAB308",
+        "Orange": "#F97316",
+        "Red": "#DC2626"
+    },
+    "public_risk_labels": {
+        "Green": "Low",
+        "Yellow": "Moderate",
+        "Orange": "High",
+        "Red": "Very High"
+    },
+    "score_range": [
+        0.0,
+        1.0
+    ],
+    "boundary_convention": "Lower-inclusive, upper-exclusive; Red includes 1.0",
+    "selection_method": "Conservative multi-criteria engineering judgment supported by descriptive Pareto analysis",
+    "selection_status": "Selected experimental configuration",
+    "threshold_status": "Experimental, not independently calibrated",
+    "development_period": "2015-2022",
+    "development_end_exclusive": "2023-01-01T00:00:00",
+    "development_records": 630090,
+    "total_zones": 9,
+    "historical_events": 18,
+    "historical_dates": 5,
+    "historical_zones": 8,
+    "historical_timezone_scenarios": [
+        "assumed_ist",
+        "assumed_utc"
+    ],
+    "primary_timezone_scenario": "assumed_ist",
+    "historical_concordance": {
+        "yellow_plus": 1.0,
+        "orange_plus": 0.7222222222222222,
+        "red": 0.2777777777777778
+    },
+    "development_risk_distribution": {
+        "Green": 624520,
+        "Yellow": 4608,
+        "Orange": 849,
+        "Red": 113
+    },
+    "development_alert_burden": {
+        "yellow_plus_zone_hours": 5570,
+        "orange_plus_zone_hours": 962,
+        "red_zone_hours": 113,
+        "orange_plus_active_days": 25,
+        "orange_plus_study_area_episodes": 27
+    },
+    "changed_development_records": 323,
+    "upgraded_development_records": 323,
+    "downgraded_development_records": 0,
+    "target_type": "deterministic_formula_derived_score",
+    "target_is_observed_waterlogging": false,
+    "ground_truth_available": false,
+    "independent_validation_completed": false,
+    "real_world_predictive_accuracy_established": false,
+    "validation_used_for_threshold_selection": false,
+    "test_used_for_threshold_selection": false,
+    "zone_specific_thresholds": false,
+    "season_specific_thresholds": false,
+    "wrs_formula_modified": false,
+    "wrs_weights_modified": false,
+    "main_dataset_modified": false,
+    "official_alert_replacement": false,
+    "forecasting_enabled": false,
+    "dataset_sha256": "57ff8dbe49ab7bf58dc76af01a91c06bace82d5224caad00969507c65f34c761",
+    "limitations": [
+        "WRS V2B is a deterministic formula-derived score.",
+        "Thresholds are experimental and not calibrated against observed water depth or severity.",
+        "Historical evidence consists of only 18 positive zone-date observations across five dates.",
+        "Historical concordance uses daily maximum scores, not confirmed incident-time detection.",
+        "Historical observations were used during threshold selection and are not independent test evidence.",
+        "No confirmed negative waterlogging observations are available.",
+        "False-positive rate, specificity and real-world classification accuracy cannot be established.",
+        "Historical evidence is unavailable for Vile Parle.",
+        "Historical non-monsoon evidence is unavailable.",
+        "Timestamp timezone provenance remains unconfirmed.",
+        "Mapped drainage does not establish actual drainage capacity or operational condition.",
+        "Shared rainfall time series limit spatial independence.",
+        "Experimental risk levels do not replace official weather warnings or emergency advisories."
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "drainage_density_km_per_km2": {
+        "min": 0.023647,
+        "max": 1.349237
+    },
+    "distance_to_nearest_drain_m": {
+        "min": 92.043363,
+        "max": 973.448687
+    },
+    "watershed_drainage_density": {
+        "min": 0.0,
+        "max": 0.6853413261618062
+    }
+}

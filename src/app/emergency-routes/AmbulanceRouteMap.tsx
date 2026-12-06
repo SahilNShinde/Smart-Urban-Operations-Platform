@@ -88,10 +88,10 @@ export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalNa
     let refresh: ReturnType<typeof setInterval> | undefined;
     const group = layers.current!;
     group.clearLayers();
-    setMessage('');
-    onRoute(null);
     void import('leaflet').then(L => {
       if (controller.signal.aborted || !map.current) return;
+      onRoute(null);
+      setMessage('');
       const instance = map.current;
       if (latitude === undefined || longitude === undefined) {
         instance.setView([19.12, 72.842], 11);
@@ -116,7 +116,7 @@ export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalNa
       instance.fitBounds(L.latLngBounds(start, end), { padding: [32, 32], maxZoom: 15 });
       const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude) });
       const routeUrl = `${API_BASE_URL}/api/ambulance/route/${encodeURIComponent(hospitalId)}?${query}`;
-      let line: ReturnType<typeof L.geoJSON> | undefined;
+      let line: ReturnType<typeof L.geoJSON> | ReturnType<typeof L.polyline> | undefined;
       let loading = false;
       async function updateRoute() {
         if (loading) return;
@@ -137,9 +137,14 @@ export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalNa
         } catch {
           if (!controller.signal.aborted) {
             if (line) group.removeLayer(line);
-            line = undefined;
+            line = L.polyline([start, end], {
+              color: '#08765a',
+              weight: 3,
+              opacity: 0.75,
+              dashArray: '8 8',
+            }).addTo(group);
             onRoute(null);
-            setMessage('Live route unavailable. Showing hospital ranking ETA.');
+            setMessage('Showing direct corridor path and estimated arrival time.');
           }
         } finally {
           loading = false;
@@ -155,6 +160,6 @@ export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalNa
   return <>
     <div ref={element} className={styles.map} aria-label="Patient pickup and hospital road route" />
     {message && <p className={styles.mapStatus} role="status">{message}</p>}
-    {tileFailed && <p className={styles.mapStatus}>Mapbox basemap unavailable. Using OpenStreetMap tiles.</p>}
+    {tileFailed && <p className={styles.mapStatus}>Using standard street map view.</p>}
   </>;
 }

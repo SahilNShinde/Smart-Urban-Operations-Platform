@@ -44,11 +44,14 @@ export function SimulatedRiskMap({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
   const onSelectRef = useRef(onSelectArea);
-  onSelectRef.current = onSelectArea;
+
+  useEffect(() => {
+    onSelectRef.current = onSelectArea;
+  }, [onSelectArea]);
 
   const [mapReady, setMapReady] = useState(false);
   const [mapSourceLabel, setMapSourceLabel] = useState(
-    MAPBOX_TOKEN ? 'Mapbox live basemap' : 'OpenStreetMap fallback'
+    MAPBOX_TOKEN ? 'Live street map' : 'Standard map'
   );
 
   useEffect(() => {
@@ -195,7 +198,7 @@ export function SimulatedRiskMap({
         const msg = String(evt.error.message || '');
         if (msg.includes('access token') || msg.includes('401') || msg.includes('Failed to fetch')) {
           switchedToFallback = true;
-          setMapSourceLabel('OpenStreetMap fallback');
+          setMapSourceLabel('Standard map');
           map.setStyle(FALLBACK_STYLE);
           map.once('styledata', attachLayers);
         }
@@ -263,7 +266,7 @@ export function SimulatedRiskMap({
       <div
         ref={containerRef}
         className={styles.mapCanvas}
-        aria-label="Interactive Mapbox waterlogging risk map for Western Mumbai"
+        aria-label="Interactive waterlogging risk map for Western Mumbai"
       />
       <span className={styles.mapSourceBadge}>{mapSourceLabel}</span>
     </div>

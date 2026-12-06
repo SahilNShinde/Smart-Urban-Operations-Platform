@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.database import session_scope
@@ -12,6 +13,13 @@ from app.services.websocket_manager import simulation_ws_manager, ws_manager
 router = APIRouter(tags=["WebSocket"])
 
 
+def _read_hospital_snapshot_dict() -> dict:
+    with session_scope() as db:
+        release_expired_reservations(db)
+        snapshot = build_snapshot(db)
+    return snapshot.model_dump(mode="json")
+
+
 @router.websocket("/ws/hospitals")
 async def hospitals_websocket(websocket: WebSocket) -> None:
     origin = websocket.headers.get("origin")
@@ -21,13 +29,11 @@ async def hospitals_websocket(websocket: WebSocket) -> None:
 
     await ws_manager.connect(websocket)
     try:
-        with session_scope() as db:
-            release_expired_reservations(db)
-            snapshot = build_snapshot(db)
+        snapshot_data = await run_in_threadpool(_read_hospital_snapshot_dict)
         await websocket.send_json(
             {
                 "event": "snapshot",
-                "data": {"snapshot": snapshot.model_dump(mode="json")},
+                "data": {"snapshot": snapshot_data},
             }
         )
 
@@ -36,13 +42,11 @@ async def hospitals_websocket(websocket: WebSocket) -> None:
             if msg == "ping":
                 await websocket.send_json({"event": "pong", "data": {}})
             elif msg == "refresh":
-                with session_scope() as db:
-                    release_expired_reservations(db)
-                    snapshot = build_snapshot(db)
+                snapshot_data = await run_in_threadpool(_read_hospital_snapshot_dict)
                 await websocket.send_json(
                     {
                         "event": "snapshot",
-                        "data": {"snapshot": snapshot.model_dump(mode="json")},
+                        "data": {"snapshot": snapshot_data},
                     }
                 )
     except WebSocketDisconnect:
@@ -60,7 +64,7 @@ async def simulation_websocket(websocket: WebSocket) -> None:
 
     await simulation_ws_manager.connect(websocket)
     try:
-        state = simulation_store.get_state()
+        state = await run_in_threadpool(simulation_store.get_state)
         await websocket.send_json(
             {"event": "simulation_snapshot", "data": {"simulation": state}}
         )
@@ -69,7 +73,7 @@ async def simulation_websocket(websocket: WebSocket) -> None:
             if msg == "ping":
                 await websocket.send_json({"event": "pong", "data": {}})
             elif msg == "refresh":
-                state = simulation_store.get_state()
+                state = await run_in_threadpool(simulation_store.get_state)
                 await websocket.send_json(
                     {"event": "simulation_snapshot", "data": {"simulation": state}}
                 )

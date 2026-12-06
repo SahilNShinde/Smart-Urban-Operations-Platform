@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(16, 42, 34, 0.55);
+  background: rgba(18, 58, 49, 0.5);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -16,10 +16,10 @@
   max-height: 90vh;
   overflow-y: auto;
   background: #ffffff;
-  border: 1px solid #dce5e0;
+  border: 1px solid #d7e2db;
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(16, 42, 34, 0.22);
-  color: #102a22;
+  box-shadow: 0 24px 60px rgba(18, 58, 49, 0.22);
+  color: #18352f;
 }
 
 .modalHeader {
@@ -27,18 +27,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  background: #13382c;
+  background: #123a31;
   color: #ffffff;
 }
 
 .modalHeader h3 {
   font-size: 1.02rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #ffffff;
 }
 
 .closeBtn {
-  color: #cbe3d7;
+  color: #c5e4d2;
   padding: 4px 8px;
   border-radius: 6px;
 }
@@ -75,24 +75,24 @@
 
 .field label {
   font-size: 0.78rem;
-  color: #536860;
+  color: #506962;
   font-weight: 600;
 }
 
 .field input,
 .field select {
-  background: #f5f7f6;
-  border: 1px solid #cbd8d1;
+  background: #f4f7f3;
+  border: 1px solid #a2bbb0;
   border-radius: 8px;
   padding: 8px 10px;
-  color: #102a22;
+  color: #18352f;
   font-size: 0.85rem;
   outline: none;
 }
 
 .field input:focus,
 .field select:focus {
-  border-color: #154c39;
+  border-color: #09664f;
   background: #ffffff;
 }
 
@@ -103,18 +103,18 @@
 }
 
 .pickBtn {
-  background: #e3f1e7;
-  color: #154c39;
+  background: #dfeee1;
+  color: #075943;
   border: 1px solid #b8d8c4;
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .pickBtn:hover {
-  background: #d0e8d7;
+  background: #cde5d1;
 }
 
 .specsGrid {
@@ -129,16 +129,16 @@
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  border: 1px solid #cbd8d1;
+  border: 1px solid #a2bbb0;
   font-size: 0.76rem;
   cursor: pointer;
-  color: #536860;
-  background: #f5f7f6;
+  color: #506962;
+  background: #f4f7f3;
 }
 
 .specChipActive {
-  background: #154c39;
-  border-color: #154c39;
+  background: #09664f;
+  border-color: #09664f;
   color: #ffffff;
 }
 
@@ -148,19 +148,19 @@
   gap: 10px;
   padding: 12px;
   border-radius: 10px;
-  background: #e3f1e7;
+  background: #dfeee1;
   border: 1px solid #c7e0cf;
   font-size: 0.8rem;
 }
 
 .calcItem span {
   display: block;
-  color: #466356;
+  color: #41695b;
   font-size: 0.72rem;
 }
 
 .calcItem strong {
-  color: #154c39;
+  color: #18352f;
   font-size: 0.98rem;
 }
 
@@ -183,24 +183,24 @@
 .cancelBtn {
   padding: 8px 14px;
   border-radius: 8px;
-  border: 1px solid #cbd8d1;
-  color: #536860;
+  border: 1px solid #a2bbb0;
+  color: #506962;
   background: #ffffff;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .submitBtn {
   padding: 8px 16px;
   border-radius: 8px;
-  background: #154c39;
+  background: #09664f;
   color: #ffffff;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .submitBtn:hover {
-  background: #0f3a2b;
+  background: #07523f;
 }
 
 .submitBtn:disabled {

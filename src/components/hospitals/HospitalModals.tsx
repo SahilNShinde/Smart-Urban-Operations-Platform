@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { X, MapPin } from 'lucide-react';
 import type {
   EmergencyStatus,
@@ -40,8 +40,9 @@ export function RegisterHospitalModal({
   const [hospitalId, setHospitalId] = useState('HOSP-011');
   const [name, setName] = useState('');
   const [city, setCity] = useState('Mumbai');
-  const [latitude, setLatitude] = useState(19.0896);
-  const [longitude, setLongitude] = useState(72.8389);
+  const [manualCoords, setManualCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const latitude = manualCoords?.lat ?? pickedCoords?.lat ?? 19.0896;
+  const longitude = manualCoords?.lng ?? pickedCoords?.lng ?? 72.8389;
   const [totalBeds, setTotalBeds] = useState(180);
   const [occupiedBeds, setOccupiedBeds] = useState(95);
   const [totalIcuBeds, setTotalIcuBeds] = useState(24);
@@ -57,13 +58,6 @@ export function RegisterHospitalModal({
   const [operatorContact, setOperatorContact] = useState('+91-22-');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (pickedCoords) {
-      setLatitude(pickedCoords.lat);
-      setLongitude(pickedCoords.lng);
-    }
-  }, [pickedCoords]);
 
   if (!open) return null;
 
@@ -162,7 +156,7 @@ export function RegisterHospitalModal({
                 type="number"
                 step="0.00001"
                 value={latitude}
-                onChange={(e) => setLatitude(Number(e.target.value))}
+                onChange={(e) => setManualCoords({ lat: Number(e.target.value), lng: longitude })}
                 required
               />
             </div>
@@ -172,11 +166,18 @@ export function RegisterHospitalModal({
                 type="number"
                 step="0.00001"
                 value={longitude}
-                onChange={(e) => setLongitude(Number(e.target.value))}
+                onChange={(e) => setManualCoords({ lat: latitude, lng: Number(e.target.value) })}
                 required
               />
             </div>
-            <button type="button" className={styles.pickBtn} onClick={onRequestMapPick}>
+            <button
+              type="button"
+              className={styles.pickBtn}
+              onClick={() => {
+                setManualCoords(null);
+                onRequestMapPick();
+              }}
+            >
               <MapPin size={14} style={{ display: 'inline', marginRight: 4 }} />
               Pick on Map
             </button>
@@ -314,30 +315,28 @@ interface EditBedsModalProps {
 }
 
 export function EditBedsModal({ hospital, onClose, onSubmit }: EditBedsModalProps) {
-  const [totalBeds, setTotalBeds] = useState(0);
-  const [occupiedBeds, setOccupiedBeds] = useState(0);
-  const [totalIcu, setTotalIcu] = useState(0);
-  const [occupiedIcu, setOccupiedIcu] = useState(0);
-  const [totalEmergency, setTotalEmergency] = useState(0);
-  const [occupiedEmergency, setOccupiedEmergency] = useState(0);
-  const [emergencyStatus, setEmergencyStatus] = useState<EmergencyStatus>('Active');
+  if (!hospital) return null;
+  return <EditBedsModalForm hospital={hospital} onClose={onClose} onSubmit={onSubmit} />;
+}
+
+function EditBedsModalForm({
+  hospital,
+  onClose,
+  onSubmit,
+}: {
+  hospital: Hospital;
+  onClose: () => void;
+  onSubmit: (hospitalId: string, payload: HospitalBedUpdatePayload) => Promise<void>;
+}) {
+  const [totalBeds, setTotalBeds] = useState(hospital.total_beds);
+  const [occupiedBeds, setOccupiedBeds] = useState(hospital.occupied_beds);
+  const [totalIcu, setTotalIcu] = useState(hospital.total_icu_beds);
+  const [occupiedIcu, setOccupiedIcu] = useState(hospital.occupied_icu_beds);
+  const [totalEmergency, setTotalEmergency] = useState(hospital.total_emergency_beds);
+  const [occupiedEmergency, setOccupiedEmergency] = useState(hospital.occupied_emergency_beds);
+  const [emergencyStatus, setEmergencyStatus] = useState<EmergencyStatus>(hospital.emergency_status);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (hospital) {
-      setTotalBeds(hospital.total_beds);
-      setOccupiedBeds(hospital.occupied_beds);
-      setTotalIcu(hospital.total_icu_beds);
-      setOccupiedIcu(hospital.occupied_icu_beds);
-      setTotalEmergency(hospital.total_emergency_beds);
-      setOccupiedEmergency(hospital.occupied_emergency_beds);
-      setEmergencyStatus(hospital.emergency_status);
-      setError(null);
-    }
-  }, [hospital]);
-
-  if (!hospital) return null;
 
   const autoAvail = Math.max(
     0,

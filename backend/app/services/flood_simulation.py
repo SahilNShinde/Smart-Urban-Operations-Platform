@@ -12,6 +12,7 @@ from urllib.request import urlopen
 from pydantic import BaseModel, Field
 
 from app.services.mapbox import route_directions, traffic_durations
+from app.services.traffic import IST, historical_eta
 
 RiskLevel = Literal["Low", "Moderate", "High", "Very high", "Not simulated", "No data"]
 
@@ -152,11 +153,16 @@ def _corridor_traffic_snapshot() -> Dict[str, Any]:
     durations = traffic_durations(sample_points)
 
     if route is None and not durations:
+        now_ist = datetime.now(timezone.utc).astimezone(IST)
+        day_type = "weekends" if now_ist.weekday() >= 5 else "weekdays"
+        baseline_eta = historical_eta("104", "584", day_type, now_ist.hour)
+        if baseline_eta is None:
+            baseline_eta = historical_eta("104", "584", "weekdays", 9)
         return {
-            "source": "Corridor baseline model",
+            "source": "Historical Borivali–Bandra corridor baseline",
             "mapbox_live": False,
-            "corridor_eta_minutes": None,
-            "corridor_distance_km": None,
+            "corridor_eta_minutes": baseline_eta,
+            "corridor_distance_km": 21.4 if baseline_eta is not None else None,
             "checked_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -315,12 +321,14 @@ class SimulationStateStore:
     def get_live_weather(self) -> Dict[str, Any]:
         now = time.monotonic()
         with self._lock:
-            if self._last_weather is not None and (now - self._weather_fetched_at) < 60.0:
-                return self._last_weather
+            if self._last_weather is not None:
+                ttl = 60.0 if self._last_weather.get("available") else 10.0
+                if (now - self._weather_fetched_at) < ttl:
+                    return self._last_weather
         weather = fetch_live_mumbai_weather()
         with self._lock:
             self._last_weather = weather
-            self._weather_fetched_at = now
+            self._weather_fetched_at = time.monotonic()
             return weather
 
 

@@ -21,7 +21,7 @@ const menuItems = [
   { icon: PlusSquare, label: 'Hospitals', color: '#ef4444', href: '/hospitals' },
   { icon: Navigation, label: 'Emergency Routes', href: '/emergency-routes' },
   { icon: Settings2, label: 'Simulation', href: '/simulation' },
-  { icon: Bot, label: 'AI Assistant', iconColor: '#3b82f6', href: '/ai-assistant' },
+  { icon: Bot, label: 'AI Assistant', iconColor: '#09664f', href: '/ai-assistant' },
 ];
 
 export function Sidebar() {

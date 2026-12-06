@@ -1,0 +1,13 @@
+[
+    "rainfall_1hr_mm",
+    "rainfall_3hr_mm",
+    "rainfall_6hr_mm",
+    "rainfall_24hr_mm",
+    "rainfall_48hr_mm",
+    "elevation_m",
+    "distance_to_coast_m",
+    "distance_to_nearest_waterway_m",
+    "drainage_density_km_per_km2",
+    "distance_to_nearest_drain_m",
+    "watershed_drainage_density"
+]

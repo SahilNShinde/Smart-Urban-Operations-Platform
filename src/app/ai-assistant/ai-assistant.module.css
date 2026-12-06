@@ -1,0 +1,322 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  height: calc(100vh - 120px);
+  min-height: 560px;
+}
+
+.chatShell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 520px;
+  gap: 14px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #dfeee1;
+  border-radius: 10px;
+}
+
+.badgeGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #18352f;
+  background: #ffffff;
+  border: 1px solid #a2bbb0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn:hover:not(:disabled) {
+  background: #eff4ee;
+  border-color: #09664f;
+}
+
+.actionBtnActive {
+  background: #123a31;
+  border-color: #123a31;
+  color: #ffffff;
+}
+
+.messagesArea {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.welcomeBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #eff4ee;
+  border: 1px solid #d7e2db;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #18352f;
+}
+
+.welcomeBanner small {
+  display: block;
+  margin-top: 4px;
+  color: #506962;
+  font-size: 0.78rem;
+}
+
+.promptGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.promptCard {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f4f7f3;
+  border: 1px solid #d7e2db;
+  color: #18352f;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.promptCard:hover:not(:disabled) {
+  background: #e5f3e9;
+  border-color: #09664f;
+  transform: translateY(-1px);
+}
+
+.bubbleRow {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+}
+
+.userRow {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.assistantRow {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.bubble {
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  border: 1px solid #d7e2db;
+}
+
+.userBubble {
+  background: #123a31;
+  border-color: #123a31;
+  color: #ffffff;
+}
+
+.userBubble .metaHeader {
+  color: #c5e4d2;
+}
+
+.assistantBubble {
+  background: #f4f7f3;
+  color: #18352f;
+}
+
+.metaHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #506962;
+  margin-bottom: 6px;
+}
+
+.formattedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formattedList {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formattedList li {
+  list-style-type: disc;
+}
+
+.replyFooter {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #d7e2db;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sourcesLine {
+  font-size: 0.74rem;
+  color: #506962;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #dfeee1;
+  color: #075943;
+  border: 1px solid #b8d8c4;
+  text-decoration: none;
+}
+
+.actionLink:hover {
+  background: #cfe8d5;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4f7f3;
+  border: 1px solid #a2bbb0;
+}
+
+.composer:focus-within {
+  border-color: #09664f;
+  background: #ffffff;
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #18352f;
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.input::placeholder {
+  color: #506962;
+}
+
+.sendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #09664f;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: opacity 0.15s ease;
+}
+
+.sendButton:hover:not(:disabled) {
+  background: #07523f;
+}
+
+.sendButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sidePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.telemetryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.telemetryItem {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4f7f3;
+  border: 1px solid #d7e2db;
+}
+
+.telemetryItem small {
+  display: block;
+  font-size: 0.72rem;
+  color: #506962;
+  margin-bottom: 2px;
+}
+
+.telemetryItem strong {
+  font-size: 0.88rem;
+  color: #18352f;
+}
+
+.quickPromptList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .promptGrid {
+    grid-template-columns: 1fr;
+  }
+}

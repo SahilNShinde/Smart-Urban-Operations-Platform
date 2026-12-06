@@ -12,6 +12,8 @@ load_dotenv(BASE_DIR / ".env", encoding="utf-8-sig")
 class Settings:
     def __init__(self) -> None:
         self.MAPBOX_ACCESS_TOKEN = os.getenv("MAPBOX_ACCESS_TOKEN", "").strip()
+        self.GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+        self.GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest"
         self.DATABASE_URL: str = os.getenv(
             "DATABASE_URL",
             "postgresql+psycopg2://suop_user:suop_password@localhost:5432/suop_hospitals",

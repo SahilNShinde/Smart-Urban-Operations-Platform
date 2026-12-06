@@ -1,0 +1,161 @@
+{
+  "project": "Mumbai RainSafe",
+  "mode": "what_if_simulation",
+  "primary_score": "WRS V2B",
+  "ml_model": "XGBoost Tuned",
+  "total_zones": 9,
+  "selected_features": [
+    "rainfall_1hr_mm",
+    "rainfall_3hr_mm",
+    "rainfall_6hr_mm",
+    "rainfall_24hr_mm",
+    "rainfall_48hr_mm",
+    "elevation_m",
+    "distance_to_coast_m",
+    "distance_to_nearest_waterway_m",
+    "drainage_density_km_per_km2",
+    "distance_to_nearest_drain_m",
+    "watershed_drainage_density"
+  ],
+  "intensity_range": {
+    "min": 0,
+    "max": 100
+  },
+  "duration_options": [
+    1,
+    3,
+    6,
+    12,
+    24
+  ],
+  "previous_rainfall_presets": [
+    0,
+    40,
+    120
+  ],
+  "training_ranges": {
+    "rainfall_1hr_mm": {
+      "min": 0.0,
+      "max": 76.1
+    },
+    "rainfall_3hr_mm": {
+      "min": 0.0,
+      "max": 154.6
+    },
+    "rainfall_6hr_mm": {
+      "min": 0.0,
+      "max": 244.3
+    },
+    "rainfall_24hr_mm": {
+      "min": 0.0,
+      "max": 293.2
+    },
+    "rainfall_48hr_mm": {
+      "min": 0.0,
+      "max": 521.9
+    }
+  },
+  "thresholds": {
+    "Green": 0.0,
+    "Yellow": 0.25,
+    "Orange": 0.45,
+    "Red": 0.75
+  },
+  "risk_colors": {
+    "Green": "#22A65B",
+    "Yellow": "#EAB308",
+    "Orange": "#F97316",
+    "Red": "#DC2626"
+  },
+  "risk_labels": {
+    "Green": "Low",
+    "Yellow": "Moderate",
+    "Orange": "High",
+    "Red": "Very High"
+  },
+  "advisories": {
+    "Green": "Low estimated risk. Continue monitoring official updates.",
+    "Yellow": "Stay alert and monitor local rainfall conditions.",
+    "Orange": "Exercise caution and avoid waterlogged roads.",
+    "Red": "Avoid waterlogged areas and follow official advisories."
+  },
+  "effective_weights": {
+    "GSI": 0.8,
+    "local_DSI": 0.16,
+    "watershed_factor": 0.04
+  },
+  "alpha": 1.0,
+  "formula_normalization": {
+    "drainage_density_km_per_km2": {
+      "min": 0.023647,
+      "max": 1.349237
+    },
+    "distance_to_nearest_drain_m": {
+      "min": 92.043363,
+      "max": 973.448687
+    },
+    "watershed_drainage_density": {
+      "min": 0.0,
+      "max": 0.6853413261618062
+    }
+  },
+  "experimental": true,
+  "forecasting_enabled": false,
+  "real_world_accuracy_established": false,
+  "assumptions": [
+    "Constant simulated rainfall intensity",
+    "Uniform previous 24-hour rainfall",
+    "Earlier 24 hours assumed dry"
+  ],
+  "disclaimer": "Hypothetical risk assessment, not a weather forecast or official waterlogging warning.",
+  "scenarios": [
+    {
+      "name": "Dry",
+      "intensity": 0,
+      "duration": 6,
+      "previous_rainfall": 0
+    },
+    {
+      "name": "Light",
+      "intensity": 2,
+      "duration": 6,
+      "previous_rainfall": 0
+    },
+    {
+      "name": "Moderate",
+      "intensity": 10,
+      "duration": 6,
+      "previous_rainfall": 0
+    },
+    {
+      "name": "Heavy",
+      "intensity": 30,
+      "duration": 6,
+      "previous_rainfall": 40
+    },
+    {
+      "name": "Very Heavy",
+      "intensity": 60,
+      "duration": 6,
+      "previous_rainfall": 80
+    },
+    {
+      "name": "Extreme",
+      "intensity": 100,
+      "duration": 24,
+      "previous_rainfall": 120
+    },
+    {
+      "name": "Residual Rainfall",
+      "intensity": 0,
+      "duration": 1,
+      "previous_rainfall": 120
+    },
+    {
+      "name": "Intermediate",
+      "intensity": 15,
+      "duration": 6,
+      "previous_rainfall": 0
+    }
+  ]
+}

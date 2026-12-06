@@ -25,6 +25,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import {
+  fetchHospitalFloodImpact,
+  type HospitalFloodImpactItem,
+} from '@/lib/floodApi';
+import {
   acceptReservation,
   cancelReservation,
   checkinReservation,
@@ -116,6 +120,9 @@ export function HospitalDashboard() {
 
   // Countdown clock tick for reservation expiry timers
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [floodByHospital, setFloodByHospital] = useState<
+    Record<string, HospitalFloodImpactItem>
+  >({});
   const wsRef = useRef<WebSocket | null>(null);
 
   const showToast = useCallback((kind: 'info' | 'success' | 'error', text: string) => {
@@ -132,17 +139,44 @@ export function HospitalDashboard() {
       setBackendError(
         err instanceof Error
           ? err.message
-          : 'Unable to connect to the hospital operations server.'
+          : 'Unable to load live hospital updates.'
       );
       setLoading(false);
     }
   }, []);
 
-  // WebSocket real-time connection with auto-reconnect
+  // Live update connection with auto-reconnect
   useEffect(() => {
-    loadSnapshot();
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let disposed = false;
+
+    void fetchHospitalFloodImpact()
+      .then((impact) => {
+        if (disposed) return;
+        const nextMap: Record<string, HospitalFloodImpactItem> = {};
+        for (const item of impact.hospitals) {
+          nextMap[item.hospital_id] = item;
+        }
+        setFloodByHospital(nextMap);
+      })
+      .catch(() => {});
+
+    void fetchHospitalSnapshot()
+      .then((data) => {
+        if (disposed) return;
+        setSnapshot(data);
+        setBackendError(null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (disposed) return;
+        setBackendError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to load live hospital updates.'
+        );
+        setLoading(false);
+      });
 
     function connectWs() {
       if (disposed) return;
@@ -151,6 +185,10 @@ export function HospitalDashboard() {
         wsRef.current = ws;
 
         ws.onopen = () => {
+          if (disposed) {
+            ws.close();
+            return;
+          }
           setWsConnected(true);
           setBackendError(null);
         };
@@ -197,7 +235,7 @@ export function HospitalDashboard() {
         wsRef.current.close();
       }
     };
-  }, [loadSnapshot, showToast]);
+  }, [showToast]);
 
   // 1-second timer for live reservation expiration countdowns
   useEffect(() => {
@@ -292,7 +330,7 @@ export function HospitalDashboard() {
       await triggerDemoTick();
       await loadSnapshot();
     } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Demo tick failed');
+      showToast('error', err instanceof Error ? err.message : 'Sample update failed');
     }
   }
 
@@ -300,30 +338,29 @@ export function HospitalDashboard() {
 
   return (
     <div data-hospital-command className={styles.container}>
-      {/* Deep Forest Green Header Bar */}
       <div className={styles.topBar}>
         <div className={styles.brandCrumb}>
-          <Link href="/" className={styles.brandStrong}>Smart Urban Operations</Link>
+          <Link href="/" className={styles.brandStrong}>Hospital Network</Link>
           {overview?.demo_mode && (
             <span
               className={styles.demoBanner}
-              title={overview.demo_reason || 'Simulated live hospital data active'}
+              title={overview.demo_reason || 'Sample hospital data active'}
             >
-              <Sparkles size={12} /> DEMO MODE
+              <Sparkles size={12} /> Sample Mode
             </span>
           )}
           <span
             className={`${styles.wsPill} ${wsConnected ? styles.wsOnline : styles.wsOffline}`}
           >
             {wsConnected ? <Wifi size={12} /> : <WifiOff size={12} />}
-            {wsConnected ? 'Live Feed Connected' : 'Live Feed Disconnected'}
+            {wsConnected ? 'Live Updates Active' : 'Reconnecting…'}
           </span>
         </div>
 
         <div className={styles.topActions}>
           {overview?.demo_mode && (
             <button type="button" className={styles.heroBtnGhost} onClick={handleQuickDemoTick}>
-              <Activity size={14} /> Simulate Live Update
+              <Activity size={14} /> Update Sample Data
             </button>
           )}
           <button type="button" className={styles.heroBtnGhost} onClick={loadSnapshot}>
@@ -357,7 +394,7 @@ export function HospitalDashboard() {
             <div className={styles.mintLabel}>Service Status</div>
             <div className={styles.mintValue}>
               {overview?.demo_mode
-                ? 'Demo Mode Active'
+                ? 'Sample Mode'
                 : overview
                   ? 'Live Hospital Network'
                   : 'Connecting...'}
@@ -375,8 +412,7 @@ export function HospitalDashboard() {
       {backendError && (
         <div className={`${styles.toast} ${styles.toastError}`}>
           <span>
-            <strong>Hospital Service Offline:</strong> {backendError} Please ensure the
-            hospital operations service is running and try again.
+            <strong>Connection Notice:</strong> {backendError} Please wait a moment and retry.
           </span>
           <button type="button" className={styles.secondaryBtn} onClick={loadSnapshot}>
             Retry
@@ -408,7 +444,7 @@ export function HospitalDashboard() {
             <div className={styles.statLabel}>Total Hospitals</div>
             <div className={styles.statValue}>{overview?.total_hospitals ?? '—'}</div>
           </div>
-          <div className={styles.statIcon} style={{ background: '#e3f1e7', color: '#154c39' }}>
+          <div className={styles.statIcon} style={{ background: '#dfeee1', color: '#09664f' }}>
             <Building2 size={20} />
           </div>
         </div>
@@ -418,7 +454,7 @@ export function HospitalDashboard() {
             <div className={styles.statLabel}>Total Beds</div>
             <div className={styles.statValue}>{overview?.total_beds ?? '—'}</div>
           </div>
-          <div className={styles.statIcon} style={{ background: '#f1f5f3', color: '#475569' }}>
+          <div className={styles.statIcon} style={{ background: '#eff4ee', color: '#41695b' }}>
             <BedDouble size={20} />
           </div>
         </div>
@@ -440,7 +476,7 @@ export function HospitalDashboard() {
             <div className={styles.statLabel}>Available Beds</div>
             <div className={styles.statValue}>{overview?.available_beds ?? '—'}</div>
           </div>
-          <div className={styles.statIcon} style={{ background: 'rgba(255,255,255,0.14)', color: '#bbf7d0' }}>
+          <div className={styles.statIcon} style={{ background: 'rgba(255,255,255,0.16)', color: '#bbf7d0' }}>
             <CheckCircle2 size={20} />
           </div>
         </div>
@@ -748,6 +784,28 @@ export function HospitalDashboard() {
                           {h.hospital_id} &bull; {h.city} ({h.latitude.toFixed(3)},{' '}
                           {h.longitude.toFixed(3)})
                         </div>
+                        {floodByHospital[h.hospital_id]?.nearest_zone && (
+                          <div style={{ fontSize: '0.72rem', marginTop: 3 }}>
+                            <Link
+                              href="/flood-weather"
+                              style={{
+                                color:
+                                  floodByHospital[h.hospital_id].flood_risk_level === 'Red' ||
+                                  floodByHospital[h.hospital_id].flood_risk_level === 'Orange'
+                                    ? '#dc2626'
+                                    : floodByHospital[h.hospital_id].flood_risk_level === 'Yellow'
+                                      ? '#b45309'
+                                      : '#09664f',
+                                textDecoration: 'none',
+                                fontWeight: 600,
+                              }}
+                            >
+                              Flood Watch ({floodByHospital[h.hospital_id].nearest_zone}):{' '}
+                              {floodByHospital[h.hospital_id].flood_risk_label ||
+                                floodByHospital[h.hospital_id].flood_risk_level}
+                            </Link>
+                          </div>
+                        )}
                       </td>
                       <td>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -840,6 +898,7 @@ export function HospitalDashboard() {
       />
 
       <EditBedsModal
+        key={editingHospital?.hospital_id ?? 'closed'}
         hospital={editingHospital}
         onClose={() => setEditingHospital(null)}
         onSubmit={handleUpdateBeds}

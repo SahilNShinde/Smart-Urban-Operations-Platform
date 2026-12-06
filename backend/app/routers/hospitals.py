@@ -26,6 +26,10 @@ from app.services.hospital_service import (
     update_hospital_beds,
 )
 from app.services.ranking import rank_hospitals
+from app.services.rainsafe_bridge import (
+    find_nearest_zone_risk,
+    get_zone_risk_report,
+)
 from app.services.reservation_service import release_expired_reservations
 from app.services.websocket_manager import ws_manager
 
@@ -42,6 +46,54 @@ def read_overview(db: Session = Depends(get_db)) -> HospitalOverviewStats:
 def read_snapshot(db: Session = Depends(get_db)) -> DashboardSnapshot:
     release_expired_reservations(db)
     return build_snapshot(db)
+
+
+@router.get("/flood-impact")
+def read_hospital_flood_impact(
+    rain_intensity_mm_hr: Optional[float] = Query(default=None, ge=0.0, le=100.0),
+    rain_duration_hr: int = Query(default=6),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Returns live or simulated RainSafe flood risk mapped onto registered hospitals."""
+    if rain_duration_hr not in (1, 3, 6, 12, 24):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="rain_duration_hr must be one of 1, 3, 6, 12, or 24.",
+        )
+    report = get_zone_risk_report(
+        rain_intensity_mm_hr=rain_intensity_mm_hr,
+        rain_duration_hr=rain_duration_hr,
+    )
+    zone_risks = report["zones"]
+    weather_mode = report["mode"]
+    hospitals = db.query(Hospital).order_by(Hospital.hospital_id.asc()).all()
+    hospital_impacts = []
+    for h in hospitals:
+        nearest = find_nearest_zone_risk(h.latitude, h.longitude, zone_risks)
+        hospital_impacts.append(
+            {
+                "hospital_id": h.hospital_id,
+                "name": h.name,
+                "readiness_status": h.readiness_status,
+                "available_emergency_beds": h.available_emergency_beds,
+                "available_icu_beds": h.available_icu_beds,
+                "nearest_zone": nearest.get("zone_name") if nearest else None,
+                "flood_risk_level": nearest.get("risk_level") if nearest else None,
+                "flood_risk_label": nearest.get("risk_label") if nearest else None,
+                "flood_wrs": round(float(nearest.get("WRS", 0.0)), 3) if nearest else None,
+                "rainfall_1hr_mm": nearest.get("rainfall_1hr_mm") if nearest else None,
+                "advisory": nearest.get("advisory") if nearest else None,
+            }
+        )
+    return {
+        "rainsafe_connected": weather_mode != "unavailable",
+        "weather_mode": weather_mode,
+        "stale": report.get("stale", False),
+        "timestamp": report.get("timestamp"),
+        "warning": report.get("warning"),
+        "zones": zone_risks,
+        "hospitals": hospital_impacts,
+    }
 
 
 @router.get("", response_model=List[HospitalOut])

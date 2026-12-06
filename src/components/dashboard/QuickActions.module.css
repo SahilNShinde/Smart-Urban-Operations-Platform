@@ -1,26 +1,27 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 12px;
 }
 
 .actionButton {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 16px 12px;
+  background-color: #f4f7f3;
+  border: 1px solid #d7e2db;
+  border-radius: 10px;
+  padding: 14px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  color: var(--text-primary);
-  transition: all 0.2s;
+  gap: 10px;
+  color: #18352f;
+  font-weight: 600;
+  transition: all 0.16s ease;
 }
 
 .actionButton:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background-color: #dfeee1;
+  border-color: #a2bbb0;
 }
 
 .actionButton span {

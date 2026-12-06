@@ -99,12 +99,11 @@ export default function TrafficPage() {
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
 
+  const [fallbackNotice, setFallbackNotice] = useState('');
+
   useEffect(() => {
     const controller = new AbortController();
     const isLive = mode === 'live';
-    setError('');
-    setAnalytics(undefined);
-    setLive(undefined);
 
     async function load() {
       try {
@@ -118,18 +117,45 @@ export default function TrafficPage() {
         const nextCatalog = await zones.json() as Catalog;
         if (controller.signal.aborted) return;
         setCatalog(nextCatalog);
-        if (!results.ok) throw new Error(isLive ? 'Live Mapbox traffic is unavailable.' : 'Historical traffic could not load.');
+        if (isLive && results.status === 503) {
+          const fallbackRes = await fetch(API_BASE_URL + '/api/traffic/analytics?' + query, {
+            signal: controller.signal,
+            cache: 'no-store',
+          });
+          if (controller.signal.aborted) return;
+          if (fallbackRes.ok) {
+            const fallbackData = await fallbackRes.json() as Analytics;
+            if (!controller.signal.aborted) {
+              setLive(undefined);
+              setAnalytics(fallbackData);
+              setError('');
+              setFallbackNotice('Live road updates are currently unavailable — showing typical corridor travel times.');
+            }
+            return;
+          }
+          throw new Error('Live traffic updates are unavailable.');
+        }
+        if (!results.ok) throw new Error(isLive ? 'Live traffic updates are unavailable.' : 'Typical travel times could not load.');
         if (isLive) {
           const data = await results.json() as LiveTraffic;
-          if (!controller.signal.aborted) setLive(data);
+          if (!controller.signal.aborted) {
+            setLive(data);
+            setAnalytics(undefined);
+            setFallbackNotice('');
+          }
         } else {
           const data = await results.json() as Analytics;
-          if (!controller.signal.aborted) setAnalytics(data);
+          if (!controller.signal.aborted) {
+            setAnalytics(data);
+            setLive(undefined);
+            setFallbackNotice('');
+          }
         }
         if (!controller.signal.aborted) setError('');
       } catch (err) {
         if (!controller.signal.aborted) {
           setLive(undefined);
+          setFallbackNotice('');
           setError(err instanceof Error ? err.message : 'Traffic data could not load.');
         }
       }
@@ -144,7 +170,7 @@ export default function TrafficPage() {
   const start = zones.find(zone => zone.id === origin);
   const choices = (catalog?.connections[origin] ?? []).flatMap(id => zones.filter(zone => zone.id === id));
   const selectedZone = choices.find(zone => zone.id === destination);
-  const rows = [...((mode === 'live' ? live : analytics)?.comparisons ?? [])].sort((a, b) =>
+  const rows = [...((mode === 'live' && live ? live : analytics)?.comparisons ?? [])].sort((a, b) =>
     Number(b.id === destination) - Number(a.id === destination) ||
     (a.eta_minutes ?? Infinity) - (b.eta_minutes ?? Infinity)
   );
@@ -158,15 +184,16 @@ export default function TrafficPage() {
       <div className={styles.intro}>
         <div><h1>Traffic analytics</h1><p>Explore typical road travel times between Mumbai locations.</p></div>
         <div className={styles.modes} aria-label="Traffic data mode">
-          <button aria-pressed={mode === 'live'} onClick={() => setMode('live')}>Live Mapbox</button>
-          <button aria-pressed={mode === 'historical'} onClick={() => setMode('historical')}>Historical · 2019</button>
+          <button aria-pressed={mode === 'live'} onClick={() => { setError(''); setMode('live'); }}>Live Traffic</button>
+          <button aria-pressed={mode === 'historical'} onClick={() => { setError(''); setFallbackNotice(''); setMode('historical'); }}>Typical Hours</button>
         </div>
       </div>
       <section className={styles.filters} aria-label="Trip filters">
         <label>Origin<select aria-label="Origin" value={origin} disabled={!catalog} onChange={event => {
           const next = event.target.value;
           setOrigin(next);
-          setDestination(catalog!.connections[next][0]);
+          const nextDest = catalog?.connections[next]?.[0];
+          if (nextDest) setDestination(nextDest);
         }}>{zones.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select></label>
         <label>Destination<select aria-label="Destination" value={destination} disabled={!catalog} onChange={event => setDestination(event.target.value)}>
           {choices.map(zone => <option key={zone.id} value={zone.id}>{zone.name}</option>)}</select></label>
@@ -176,30 +203,36 @@ export default function TrafficPage() {
           {Array.from({ length: 24 }, (_, index) => <option key={index} value={index}>{hourLabel(index)}</option>)}</select></label>
       </section>
       {error && <p role="alert" className={styles.error}>{error} <button onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
+      {!error && fallbackNotice && (
+        <p role="status" className={styles.error}>
+          {fallbackNotice}{' '}
+          <button onClick={() => { setFallbackNotice(''); setMode('historical'); }}>Switch to Typical Hours</button>
+        </p>
+      )}
       <div className={styles.grid}>
         <section className={styles.card}><h2>Trip map</h2><p>Origin and destination zones</p>
           <TripMap origin={start} choices={choices} destination={destination} route={live?.route?.geometry.coordinates} />
-          <p>{live?.route ? 'Selected trip follows the Mapbox road route.' : 'Lines connect the selected zones.'}</p>
+          <p>{live?.route ? 'Selected trip follows the live road route.' : 'Lines connect the selected areas.'}</p>
           <div className={styles.legend}><span>Selected trip</span><span>Other destinations</span></div>
         </section>
         <div className={styles.results}>
           <section className={styles.card}><h2>Compare destinations</h2>
-            <p>{start ? `From ${label(start)} · ${mode === 'live' ? 'Current traffic' : `${weekday} ${hourLabel(hour)} IST`}` : 'Loading supported zones…'}</p>
-            {!(mode === 'live' ? live : analytics) && !error && <p role="status">Loading travel times…</p>}
+            <p>{start ? `From ${label(start)} · ${mode === 'live' && live ? 'Current traffic' : `${weekday} ${hourLabel(hour)} IST`}` : 'Loading supported zones…'}</p>
+            {!(mode === 'live' && live ? live : analytics) && !error && <p role="status">Loading travel times…</p>}
             {rows.map(row => <button className={styles.comparison} type="button" key={row.id}
               aria-pressed={row.id === destination} onClick={() => setDestination(row.id)}>
               <strong>{zones.find(zone => zone.id === row.id)?.name}</strong>
               <small>Zone {row.id}</small><b>{mode === 'live' && row.eta_minutes === null ? (row.status === 'no_route' ? 'No route' : 'Unavailable') : etaLabel(row.eta_minutes)}</b>
             </button>)}
           </section>
-          {mode === 'live' ? <section className={styles.card}>
+          {mode === 'live' && !fallbackNotice ? <section className={styles.card}>
             <h2>Current road trip</h2>
             <p>{selectedZone?.name || 'Choose a destination'}</p>
             {live && <>
               <p className={styles.readout}>{live.route
                 ? `${etaLabel(live.route.eta_minutes)} · ${(live.route.distance / 1000).toFixed(1)} km`
                 : 'Road geometry unavailable for this trip.'}</p>
-              <p>{live.source} · Checked {new Date(live.checked_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
+              <p>{live.source === 'Mapbox driving traffic' ? 'Live road traffic' : live.source} · Checked {new Date(live.checked_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
             </>}
             <button className={styles.refresh} onClick={() => setRefresh(value => value + 1)}>Refresh traffic</button>
           </section> : <section className={styles.card}><h2>Travel time by hour</h2>
@@ -219,8 +252,8 @@ export default function TrafficPage() {
           </section>}
         </div>
       </div>
-      {mode === 'historical' ? <footer className={styles.footer}>Uber Movement · Mumbai, 2019 Q2–Q4 · Historical travel-time model<br />
-        Historical estimates reflect the selected direction, day type and hour. <a href="https://doi.org/10.5281/zenodo.10479336">Dataset</a></footer> : <footer className={styles.footer}>Live route and travel time from Mapbox. The dashboard checks for updates every minute while open.</footer>}
+      {mode === 'historical' ? <footer className={styles.footer}>Mumbai Corridor Travel Times · Historical road averages.<br />
+        Estimates reflect the selected direction, day type and departure hour.</footer> : <footer className={styles.footer}>Live route and travel times refresh automatically every minute while open.</footer>}
     </div>
   </div>;
 }

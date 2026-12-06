@@ -32,6 +32,9 @@ export interface Hospital {
   operator_contact?: string | null;
   is_simulated: boolean;
   occupancy_rate: number;
+  nearest_zone?: string | null;
+  flood_risk_level?: string | null;
+  flood_wrs?: number | null;
   updated_at: string;
 }
 
@@ -241,8 +244,8 @@ async function apiRequest<T>(path: string, options?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function fetchHospitalSnapshot(): Promise<DashboardSnapshot> {
-  return apiRequest<DashboardSnapshot>('/api/hospitals/snapshot');
+export function fetchHospitalSnapshot(signal?: AbortSignal): Promise<DashboardSnapshot> {
+  return apiRequest<DashboardSnapshot>('/api/hospitals/snapshot', { signal });
 }
 
 export function registerHospital(payload: HospitalRegisterPayload): Promise<Hospital> {

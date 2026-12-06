@@ -13,8 +13,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 @lru_cache(maxsize=1)
 def traffic_data():
-    features = json.loads((DATA / "traffic-zones.geojson").read_text())["features"]
-    hospital_data = json.loads((DATA / "hospital-zone-traffic.json").read_text())
+    features = json.loads((DATA / "traffic-zones.geojson").read_text(encoding="utf-8"))["features"]
+    hospital_data = json.loads((DATA / "hospital-zone-traffic.json").read_text(encoding="utf-8"))
     features.extend(hospital_data["features"])
     zones = [(f["properties"]["MOVEMENT_ID"], shape(f["geometry"])) for f in features]
     loader = run_path(str(DATA / "traffic_lookup.py"))["load_traffic_tables"]

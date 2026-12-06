@@ -1,0 +1,51 @@
+{
+    "version": "2.0",
+    "primary_target": "waterlogging_risk_score_v2b",
+    "target_type": "deterministic_formula_derived_score",
+    "target_is_observed_waterlogging": false,
+    "baseline_targets": [
+        "waterlogging_risk_score",
+        "waterlogging_risk_score_v2a"
+    ],
+    "alpha": 1.0,
+    "geographical_weight": 0.8,
+    "drainage_weight": 0.2,
+    "local_dsi_weight": 0.8,
+    "watershed_weight": 0.2,
+    "effective_weights": {
+        "GSI": 0.8,
+        "local_DSI": 0.16,
+        "watershed_factor": 0.04
+    },
+    "formula": "WRS = RSI + CSI * RSI * (1 - RSI)",
+    "csi_formula": "CSI = 0.80*GSI + 0.16*DSI + 0.04*WDSF",
+    "score_range": [
+        0.0,
+        1.0
+    ],
+    "risk_thresholds": {
+        "Green": 0.0,
+        "Yellow": 0.25,
+        "Orange": 0.5,
+        "Red": 0.75
+    },
+    "threshold_status": "provisional",
+    "weight_status": "provisional",
+    "validation_status": "experimental",
+    "historical_validation_completed": false,
+    "tidal_integration": false,
+    "forecasting": false,
+    "municipal_ward_integration": false,
+    "total_zones": 9,
+    "total_micro_watersheds": 5,
+    "limitations": [
+        "Risk scores are formula-derived, not observed labels.",
+        "Weights and thresholds require historical validation.",
+        "Rainfall data has limited spatial differentiation.",
+        "Mapped drainage is not equivalent to drainage capacity.",
+        "Zero mapped drainage does not prove physical absence.",
+        "Static geography is based on representative zone points.",
+        "Zero RSI implies zero WRS by mathematical assumption.",
+        "Risk categories are not official IMD alerts."
+    ]
+}

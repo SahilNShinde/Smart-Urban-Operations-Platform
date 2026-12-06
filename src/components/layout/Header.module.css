@@ -3,8 +3,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 24px;
-  background-color: var(--bg-color);
-  border-bottom: 1px solid var(--border-color);
+  background-color: #123a31;
+  border-bottom: 1px solid #0e2e26;
+  color: #ffffff;
 }
 
 .left {
@@ -17,7 +18,7 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  color: var(--accent-blue);
+  color: #7ee2b8;
 }
 
 .buildings {
@@ -28,7 +29,7 @@
 
 .building {
   width: 8px;
-  background-color: var(--accent-blue);
+  background-color: #7ee2b8;
   border-top-left-radius: 2px;
   border-top-right-radius: 2px;
 }
@@ -39,30 +40,30 @@
 }
 
 .title {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  color: white;
+  color: #ffffff;
   margin: 0;
 }
 
 .subtitle {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
+  font-size: 0.84rem;
+  color: #c5e4d2;
   margin: 0;
 }
 
 .right {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .infoItem {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
+  color: #c5e4d2;
+  font-size: 0.85rem;
 }
 
 .infoText {
@@ -71,48 +72,50 @@
 }
 
 .time {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
+  color: #9ec9b2;
 }
 
 .temp {
   font-weight: 600;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 .icon {
-  color: var(--text-secondary);
+  color: #c5e4d2;
 }
 
 .iconBlue {
-  color: var(--accent-blue);
+  color: #7ee2b8;
 }
 
 .divider {
   width: 1px;
-  height: 32px;
-  background-color: var(--border-color);
+  height: 30px;
+  background-color: rgba(197, 228, 210, 0.25);
 }
 
 .profile {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 500;
+  color: #ffffff;
   cursor: pointer;
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: #dfeee1;
+  color: #123a31;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .chevron {
-  color: var(--text-secondary);
+  color: #c5e4d2;
 }

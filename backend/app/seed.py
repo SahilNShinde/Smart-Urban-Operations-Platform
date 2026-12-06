@@ -99,6 +99,48 @@ INITIAL_AMBULANCES = [
         "longitude": 72.8567,
         "status": "AVAILABLE",
     },
+    {
+        "ambulance_id": "AMB-105",
+        "call_sign": "Lilavati-EMS-01 (Bandra)",
+        "latitude": 19.0525,
+        "longitude": 72.8305,
+        "status": "AVAILABLE",
+    },
+    {
+        "ambulance_id": "AMB-106",
+        "call_sign": "Lilavati-EMS-02 (Bandra)",
+        "latitude": 19.0488,
+        "longitude": 72.8264,
+        "status": "AVAILABLE",
+    },
+    {
+        "ambulance_id": "AMB-107",
+        "call_sign": "Kokilaben-EMS-01 (Andheri)",
+        "latitude": 19.1330,
+        "longitude": 72.8270,
+        "status": "AVAILABLE",
+    },
+    {
+        "ambulance_id": "AMB-108",
+        "call_sign": "Kokilaben-EMS-02 (Andheri)",
+        "latitude": 19.1292,
+        "longitude": 72.8232,
+        "status": "AVAILABLE",
+    },
+    {
+        "ambulance_id": "AMB-109",
+        "call_sign": "Apex-EMS-01 (Borivali)",
+        "latitude": 19.2304,
+        "longitude": 72.8585,
+        "status": "AVAILABLE",
+    },
+    {
+        "ambulance_id": "AMB-110",
+        "call_sign": "Apex-EMS-02 (Borivali)",
+        "latitude": 19.2268,
+        "longitude": 72.8548,
+        "status": "AVAILABLE",
+    },
 ]
 
 

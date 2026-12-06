@@ -210,7 +210,8 @@ export function formatHoldExpiry(expiresAt: string): string {
 }
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_HOSPITAL_API_URL || 'http://127.0.0.1:8000';
+  process.env.NEXT_PUBLIC_HOSPITAL_API_URL ||
+  (typeof window !== 'undefined' && window.location.protocol === 'https:' ? window.location.origin : 'http://127.0.0.1:8000');
 
 export const WS_BASE_URL =
   process.env.NEXT_PUBLIC_HOSPITAL_WS_URL ||

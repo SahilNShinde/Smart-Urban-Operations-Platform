@@ -280,6 +280,8 @@ def compute_simulation(req: SimulationRunRequest) -> Dict[str, Any]:
         "scenario": {
             "study_area": area_id,
             "rain_intensity_mmh": intensity_mmh,
+            "rainfall_risk": ("No risk" if intensity_mmh == 0 else "Low risk" if intensity_mmh <= 5
+                              else "Medium risk" if intensity_mmh <= 15 else "High risk"),
             "duration_hours": duration,
             "total_mm": total_mm,
             "is_custom": req.custom_total_mm is not None,

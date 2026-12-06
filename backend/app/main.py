@@ -8,6 +8,8 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.access import OperationsAccess
+from app.routers import assistant
 from app.config import get_settings
 from app.database import db_runtime, session_scope
 from app.routers import emergencies, hospitals, platform, reservations, simulation, traffic, ws
@@ -89,6 +91,9 @@ def create_app() -> FastAPI:
             "Real-Time Bed Availability, Emergency Room Reservation, and Hospital Ranking."
         ),
         lifespan=lifespan,
+        docs_url=None if settings.PRODUCTION else "/docs",
+        redoc_url=None if settings.PRODUCTION else "/redoc",
+        openapi_url=None if settings.PRODUCTION else "/openapi.json",
     )
 
     app.add_middleware(
@@ -98,6 +103,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    app.add_middleware(OperationsAccess)
+    app.include_router(assistant.router)
     app.include_router(traffic.router)
     app.include_router(simulation.router)
     app.include_router(platform.router)

@@ -166,3 +166,48 @@ def get_routes(
             status_code=500,
             detail=f"Route calculation error: {str(e)}"
         )
+
+# RainSafe service integration (separate process)
+import os
+from fastapi import Body
+from fastapi.responses import JSONResponse
+from urllib.parse import quote
+
+RAINSAFE_API = os.getenv('RAINSAFE_API_URL', 'http://127.0.0.1:8002').rstrip('/')
+
+def rainsafe_request(method, path, body=None):
+    try:
+        response = requests.request(method, RAINSAFE_API + path,
+                                    json=body, timeout=(5, 45))
+        return JSONResponse(status_code=response.status_code, content=response.json())
+    except requests.Timeout:
+        raise HTTPException(504, 'RainSafe service timed out')
+    except (requests.RequestException, ValueError):
+        raise HTTPException(502, 'RainSafe service unavailable or invalid response')
+
+@app.get('/api/rainsafe/health')
+def rainsafe_health(): return rainsafe_request('GET', '/health')
+
+@app.get('/api/rainsafe/zones')
+def rainsafe_zones(): return rainsafe_request('GET', '/zones')
+
+@app.get('/api/rainsafe/live')
+def rainsafe_live(): return rainsafe_request('GET', '/live')
+
+@app.get('/api/rainsafe/historical/events')
+def rainsafe_events(): return rainsafe_request('GET', '/historical/events')
+
+@app.get('/api/rainsafe/historical/{event_id}')
+def rainsafe_history(event_id: str):
+    return rainsafe_request('GET', '/historical/' + quote(event_id, safe=''))
+
+@app.get('/api/rainsafe/simulator/config')
+def rainsafe_config(): return rainsafe_request('GET', '/simulator/config')
+
+@app.post('/api/rainsafe/simulate')
+def rainsafe_simulate(body: dict = Body(...)):
+    return rainsafe_request('POST', '/simulate', body)
+
+@app.post('/api/rainsafe/predict')
+def rainsafe_predict(body: dict = Body(...)):
+    return rainsafe_request('POST', '/predict', body)

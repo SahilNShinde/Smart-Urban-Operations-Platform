@@ -133,6 +133,26 @@
   color: #506962;
 }
 
+.demoAlert { scroll-margin-top: 16px; }
+.demoAlertDetails { color: var(--text-secondary); margin-bottom: 12px; }
+.demoAlertStates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.demoAlertStates > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+.demoAlertStates dt { font-size: .82rem; font-weight: 700; }
+.demoAlertStates dd { font-size: .84rem; }
+.demoAlertStates [role='timer'] { font-variant-numeric: tabular-nums; }
+
 .mintStrip {
   display: flex;
   flex-wrap: wrap;

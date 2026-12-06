@@ -42,3 +42,37 @@ Mapbox configuration uses `NEXT_PUBLIC_MAPBOX_TOKEN` in the frontend `.env.local
 `/traffic` opens in Live Mapbox mode and refreshes from `GET /api/traffic/live` once per minute while visible. Use Historical to compare the archived IST departure slots. Both ETA modes identify their data source.
 
 On a confirmed ambulance trip, **Share live GPS** asks the browser for location permission. Use HTTPS or localhost and open the trip on the ambulance device. The browser sends coordinates to the existing GPS endpoint and both dashboards receive confirmed ETA and hold updates over WebSocket. Simulated ambulance movement is opt-in via `SIMULATE_AMBULANCE_MOVEMENT=true`. Use PostgreSQL and `DEMO_MODE=false` when working with operational data.
+
+## Production access and Gemini
+
+The supplied Compose file is for a loopback-only local demo. For deployment use
+one API worker (event broadcasts and simulator state are process-local), a private
+PostGIS database and a single HTTPS origin for Next.js, /api/ and /ws/.
+Configure APP_ENV=production, DEMO_MODE=false, SIMULATE_AMBULANCE_MOVEMENT=false,
+DATABASE_URL with a distinct database credential and verified TLS, CORS_ORIGINS
+with the exact HTTPS origin, and a random OPERATIONS_GATEWAY_SECRET of at least
+32 characters. Keep development .env files out of the release.
+
+The authentication gateway must require a staff login for every route, including
+WebSocket upgrades, replace incoming X-Operations-Gateway and X-Operations-Role
+headers, and inject the server secret and the verified user's role. Restrict direct
+network access to the API. Viewers can read the shared operations workspace and
+rank destinations. Operators can change operational records and request Gemini
+summaries. Admins can also register hospitals and release expired holds. These
+roles cover one shared dispatch organization. Hospital-level tenant isolation
+requires separate authorization. Use Secure, HttpOnly session cookies, enforce
+request size and rate limits at ingress, and log the authenticated actor and
+mutation outcome without request bodies or credentials.
+
+Inject GEMINI_API_KEY into the backend from the deployment secret store.
+GEMINI_MODEL selects a generateContent-capable Gemini model enabled for that key.
+AI Assist sends aggregate operational counts only, on explicit request. Set provider
+quotas and spending limits for the production project. A failed AI call leaves
+the dispatch workflow available.
+
+An HTTPS Basic-auth gateway example is provided in operations.nginx.conf.example.
+Use individual bcrypt htpasswd entries, map staff usernames to operator or admin
+in roles.map (one nginx map entry per line), and provision the secret include
+outside the repo. Unmapped authenticated staff receive viewer access. Adapt the
+hostname, certificate paths and rate limits to the deployment. An existing SSO
+gateway can enforce the same header contract instead.

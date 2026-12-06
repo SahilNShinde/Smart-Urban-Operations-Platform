@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: suop_password
       POSTGRES_DB: suop_hospitals
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgis_data:/var/lib/postgresql/data
       - ./sql/init_postgis.sql:/docker-entrypoint-initdb.d/01_init_postgis.sql:ro
@@ -30,6 +30,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      LOCAL_DOCKER_LOOPBACK: "1"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
       MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN:-}
       DATABASE_URL: postgresql+psycopg2://suop_user:suop_password@postgres:5432/suop_hospitals
       DEMO_MODE: ${DEMO_MODE:-true}
@@ -39,7 +42,7 @@ services:
       CONFIRMED_HOLD_TTL_SECONDS: "1200"
       CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
 
 volumes:
   postgis_data:

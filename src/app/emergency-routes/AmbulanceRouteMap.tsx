@@ -21,6 +21,7 @@ export interface RoadRoute {
 const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim();
 
 interface Props {
+  facilities?: (Coordinates & { hospital_id: string; name: string })[];
   origin?: Coordinates;
   originLabel?: string;
   destination?: Coordinates & { hospital_id: string };
@@ -28,7 +29,7 @@ interface Props {
   onRoute: (route: RoadRoute | null) => void;
 }
 
-export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalName, onRoute }: Props) {
+export function AmbulanceRouteMap({ facilities, origin, originLabel, destination, hospitalName, onRoute }: Props) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const layers = useRef<LayerGroup | null>(null);
@@ -81,6 +82,22 @@ export function AmbulanceRouteMap({ origin, originLabel, destination, hospitalNa
       layers.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready || !facilities) return;
+    let disposed = false;
+    let markers: LayerGroup | undefined;
+    void import('leaflet').then(L => {
+      if (disposed || !map.current) return;
+      markers = L.layerGroup().addTo(map.current);
+      for (const h of facilities) {
+        const label = document.createElement('span');
+        label.textContent = h.name;
+        L.circleMarker([h.latitude,h.longitude], {radius:6,color:'#00765c',fillOpacity:0.85}).bindTooltip(label).addTo(markers);
+      }
+    });
+    return () => { disposed = true; markers?.remove(); };
+  }, [facilities, ready]);
 
   useEffect(() => {
     if (!ready) return;

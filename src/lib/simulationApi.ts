@@ -40,6 +40,7 @@ export interface SimulationGeoJson {
 export interface SimulationSnapshot {
   scenario: {
     study_area: string;
+    rainfall_risk: string;
     rain_intensity_mmh: number;
     duration_hours: number;
     total_mm: number;

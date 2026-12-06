@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit, parse_qs
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -11,6 +12,11 @@ load_dotenv(BASE_DIR / ".env", encoding="utf-8-sig")
 
 class Settings:
     def __init__(self) -> None:
+        mode = os.getenv("APP_ENV", "local")
+        if mode not in {"local", "production"}:
+            raise ValueError("APP_ENV must be local or production")
+        self.PRODUCTION = mode == "production"
+        self.GATEWAY_SECRET = os.getenv("OPERATIONS_GATEWAY_SECRET", "")
         self.MAPBOX_ACCESS_TOKEN = os.getenv("MAPBOX_ACCESS_TOKEN", "").strip()
         self.DATABASE_URL: str = os.getenv(
             "DATABASE_URL",
@@ -40,6 +46,18 @@ class Settings:
         self.CORS_ORIGINS: List[str] = [
             origin.strip() for origin in raw_origins.split(",") if origin.strip()
         ]
+
+        if self.PRODUCTION:
+            if len(self.GATEWAY_SECRET) < 32:
+                raise ValueError("Configure a strong OPERATIONS_GATEWAY_SECRET")
+            if self.DEMO_MODE or self.SIMULATE_AMBULANCE_MOVEMENT:
+                raise ValueError("Disable simulated telemetry in production")
+            if not self.DATABASE_URL.startswith("postgresql") or "suop_password" in self.DATABASE_URL:
+                raise ValueError("Configure a private production PostGIS database")
+            if parse_qs(urlsplit(self.DATABASE_URL).query).get("sslmode") != ["verify-full"]:
+                raise ValueError("Production database TLS requires sslmode=verify-full")
+            if not self.CORS_ORIGINS or any(not o.startswith("https://") or "*" in o for o in self.CORS_ORIGINS):
+                raise ValueError("Configure exact HTTPS origins in production")
 
 
 @lru_cache

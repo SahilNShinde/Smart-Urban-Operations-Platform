@@ -61,10 +61,11 @@ class DatabaseRuntime:
                     "Simulated telemetry enabled via DEMO_MODE=true" if settings.DEMO_MODE else None
                 )
                 return
-            except Exception as exc:
+            except Exception:
+                if settings.PRODUCTION:
+                    raise RuntimeError("Production PostGIS connection failed") from None
                 logger.warning(
-                    "PostgreSQL/PostGIS unavailable (%s). Falling back to SQLite DEMO MODE.",
-                    exc,
+                    "PostgreSQL/PostGIS unavailable. Falling back to SQLite DEMO MODE.",
                 )
 
         # Fallback to SQLite (or explicit SQLite URL in tests)

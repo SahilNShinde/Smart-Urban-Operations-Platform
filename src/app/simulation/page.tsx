@@ -609,6 +609,7 @@ export default function SimulationPage() {
               </span>
             </div>
 
+            {snapshot && <p>Rainfall intensity: {snapshot.scenario.rain_intensity_mmh} mm/h · {snapshot.scenario.rainfall_risk}</p>}
             {selectedResult && (
               <div className={styles.metricsRow}>
                 <div className={styles.metricBox}>

@@ -176,7 +176,7 @@ export default function Home() {
   const connected = Boolean(snapshot || status);
   const replayStartedAt = run?.startedAt ?? null;
   const replay = replayStartedAt !== null;
-  const trip = run ? getReplayTrip(run, (now ?? Date.now()) + clockOffsetMs) : null;
+  const trip = run ? getReplayTrip(run, (now ?? run.startedAt) + clockOffsetMs) : null;
 
   async function changeReplay(mode: ReplayMode | null) {
     setPending(true);

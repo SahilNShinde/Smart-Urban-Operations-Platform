@@ -24,6 +24,8 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { useKandivaliDemoRun } from '@/lib/kandivaliDemoStore';
+import { getReplayTrip, kandivaliReplay, kandivaliScenario, replayDestination } from '@/lib/kandivaliScenario';
 import {
   fetchHospitalFloodImpact,
   type HospitalFloodImpactItem,
@@ -94,6 +96,7 @@ function formatCountdown(expiresAtIso: string, nowMs: number): string {
 }
 
 export function HospitalDashboard() {
+  const { run: demoRun, clockOffsetMs } = useKandivaliDemoRun();
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [backendError, setBackendError] = useState<string | null>(null);
@@ -237,10 +240,15 @@ export function HospitalDashboard() {
     };
   }, [showToast]);
 
-  // 1-second timer for live reservation expiration countdowns
+  // Drive reservation expiry and the local demo from the same wall clock.
   useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
+    const syncClock = () => setNowMs(Date.now());
+    const id = window.setInterval(syncClock, 1_000);
+    document.addEventListener('visibilitychange', syncClock);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', syncClock);
+    };
   }, []);
 
   const filteredHospitals = useMemo(() => {
@@ -335,6 +343,7 @@ export function HospitalDashboard() {
   }
 
   const overview = snapshot?.overview;
+  const demoTrip = demoRun ? getReplayTrip(demoRun, nowMs + clockOffsetMs) : null;
 
   return (
     <div data-hospital-command className={styles.container}>
@@ -383,6 +392,42 @@ export function HospitalDashboard() {
           Monitor real-time capacity across Mumbai, coordinate ambulance handovers, and confirm emergency bed reservations.
         </p>
       </div>
+
+      {demoTrip && (
+        <section id="kandivali-demo-alert" aria-label="Kandivali West demo emergency" className={styles.demoAlert}>
+          <Card
+            title={`${kandivaliScenario.name} · Emergency alert`}
+            action={<Badge variant="blue">Simulation</Badge>}
+          >
+            <p className={styles.demoAlertDetails}>
+              <strong>{replayDestination.label}</strong> · Road collision · {kandivaliReplay.incidentId} · {kandivaliReplay.unit}
+            </p>
+            <dl className={styles.demoAlertStates}>
+              <div>
+                <dt>Hospital alert</dt>
+                <dd><Badge>Acknowledged</Badge></dd>
+              </div>
+              <div>
+                <dt>Patient arrival</dt>
+                <dd role="status"><Badge variant={demoTrip.arrived ? 'green' : 'yellow'}>
+                  {demoTrip.arrived ? 'Arrived · Checked in' : 'En route · Patient on board'}
+                </Badge></dd>
+                <dd>
+                  {demoTrip.arrived
+                    ? `Arrived at ${demoTrip.arrival} IST`
+                    : <>{demoTrip.mode === 'fast' ? 'Fast demo' : 'ETA'} <span role="timer">{demoTrip.countdown}</span> · Expected at {demoTrip.arrival} IST</>}
+                </dd>
+              </div>
+              <div>
+                <dt>ER bed · {kandivaliReplay.bedCode}</dt>
+                <dd role="status"><Badge variant={demoTrip.bedOccupied ? 'blue' : 'green'}>
+                  {demoTrip.bedOccupied ? 'Occupied · Patient checked in' : 'Reserved for incoming patient'}
+                </Badge></dd>
+              </div>
+            </dl>
+          </Card>
+        </section>
+      )}
 
       <div className={styles.mintStrip}>
         <div>

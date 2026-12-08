@@ -274,10 +274,11 @@ export function rankHospitals(params: {
   max_distance_km?: number;
   traffic_speed_kmh?: number;
   limit?: number;
-}): Promise<HospitalRankingResponse> {
+}, signal?: AbortSignal): Promise<HospitalRankingResponse> {
   return apiRequest<HospitalRankingResponse>('/api/hospitals/rank', {
     method: 'POST',
     body: JSON.stringify(params),
+    signal,
   });
 }
 

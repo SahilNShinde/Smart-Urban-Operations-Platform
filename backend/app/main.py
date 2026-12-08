@@ -12,7 +12,7 @@ from app.access import OperationsAccess
 from app.routers import assistant
 from app.config import get_settings
 from app.database import db_runtime, session_scope
-from app.routers import emergencies, hospitals, platform, reservations, simulation, traffic, ws
+from app.routers import emergencies, hospitals, kandivali_demo, platform, reservations, simulation, traffic, ws
 from app.seed import seed_initial_data
 from app.services.demo_simulator import simulate_demo_tick
 from app.services.hospital_service import build_snapshot
@@ -109,6 +109,7 @@ def create_app() -> FastAPI:
     app.include_router(simulation.router)
     app.include_router(platform.router)
     app.include_router(hospitals.router)
+    app.include_router(kandivali_demo.router)
     app.include_router(emergencies.router)
     app.include_router(reservations.router)
     app.include_router(ws.router)

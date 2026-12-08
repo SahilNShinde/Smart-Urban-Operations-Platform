@@ -3,6 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type LType from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {
+  isWithinMumbaiBounds,
+  MUMBAI_CORRIDOR_BOUNDS,
+  MUMBAI_MAX_BOUNDS,
+} from '@/lib/mumbaiZones';
 import type {
   AmbulanceUnit,
   EmergencyRequest,
@@ -91,51 +96,42 @@ export function HospitalMap({
 
       leafletRef.current = L;
       const map = L.map(el, {
-        center: [19.12, 72.842],
-        zoom: 11,
+        center: [19.145, 72.846],
+        zoom: 12,
+        minZoom: 11,
+        maxZoom: 17,
+        maxBounds: MUMBAI_MAX_BOUNDS,
+        maxBoundsViscosity: 1.0,
         zoomControl: false,
       });
+
+      map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
 
       // Zoom controls at top-right + metric scale bar at bottom-left
       L.control.zoom({ position: 'topright' }).addTo(map);
       L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
 
-      const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim();
       const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
+        minZoom: 11,
+        maxZoom: 17,
       });
-      const primary = mapboxToken
-        ? L.tileLayer(
-            `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(mapboxToken)}`,
-            { attribution: '&copy; Mapbox &copy; OpenStreetMap', tileSize: 512, zoomOffset: -1, maxZoom: 19 }
-          )
-        : osm;
       osm.on('tileload', () => setBasemap('ready'));
       let osmLoaded = false;
       osm.on('tileload', () => { osmLoaded = true; });
       osm.on('load', () => {
         if (!osmLoaded) setBasemap('unavailable');
       });
-      if (primary !== osm) {
-        let loaded = false;
-        primary.on('tileload', () => { loaded = true; setBasemap('ready'); });
-        primary.once('load', () => {
-          if (!loaded) {
-            primary.remove();
-            osm.addTo(map);
-          }
-        });
-      }
-      primary.addTo(map);
+      osm.addTo(map);
 
       const group = L.layerGroup().addTo(map);
       map.on('click', (e: LType.LeafletMouseEvent) => {
         if (pickTargetRef.current && onPickRef.current) {
-          onPickRef.current(
-            Number(e.latlng.lat.toFixed(5)),
-            Number(e.latlng.lng.toFixed(5))
-          );
+          const lat = Number(e.latlng.lat.toFixed(5));
+          const lng = Number(e.latlng.lng.toFixed(5));
+          if (isWithinMumbaiBounds(lat, lng)) {
+            onPickRef.current(lat, lng);
+          }
         }
       });
 
@@ -144,7 +140,10 @@ export function HospitalMap({
       setMapReady(true);
 
       setTimeout(() => {
-        if (!cancelled) map.invalidateSize();
+        if (!cancelled) {
+          map.invalidateSize();
+          map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
+        }
       }, 150);
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -179,15 +178,18 @@ export function HospitalMap({
 
     const rankById = new Map(rankedHospitals.map((r) => [r.hospital_id, r]));
 
-    // Draw route lines if an active emergency is present
-    if (activeEmergency) {
+    // Draw route lines if an active emergency is present (within Mumbai)
+    if (
+      activeEmergency &&
+      isWithinMumbaiBounds(activeEmergency.patient_latitude, activeEmergency.patient_longitude)
+    ) {
       const targetHospital = activeEmergency.assigned_hospital_id
         ? hospitals.find((h) => h.hospital_id === activeEmergency.assigned_hospital_id)
         : rankedHospitals[0]
           ? hospitals.find((h) => h.hospital_id === rankedHospitals[0].hospital_id)
           : undefined;
 
-      if (targetHospital) {
+      if (targetHospital && isWithinMumbaiBounds(targetHospital.latitude, targetHospital.longitude)) {
         const isConfirmed = activeEmergency.status === 'CONFIRMED';
         L.polyline(
           [
@@ -204,8 +206,10 @@ export function HospitalMap({
       }
     }
 
-    // Draw Hospitals using teardrop map pins
-    hospitals.forEach((h) => {
+    // Draw Hospitals using teardrop map pins (Mumbai bounds only)
+    hospitals
+      .filter((h) => isWithinMumbaiBounds(h.latitude, h.longitude))
+      .forEach((h) => {
       const baseColor = READINESS_COLORS[h.readiness_status] || '#64748b';
       const isSelected = h.hospital_id === selectedHospitalId;
       const pinColor = isSelected ? '#2563eb' : baseColor;
@@ -247,9 +251,14 @@ export function HospitalMap({
       marker.addTo(group);
     });
 
-    // Draw Active Emergency Incidents
+    // Draw Active Emergency Incidents (Mumbai bounds only)
     emergencies
-      .filter((e) => e.status !== 'COMPLETED' && e.status !== 'CANCELLED')
+      .filter(
+        (e) =>
+          e.status !== 'COMPLETED' &&
+          e.status !== 'CANCELLED' &&
+          isWithinMumbaiBounds(e.patient_latitude, e.patient_longitude)
+      )
       .forEach((emg) => {
         const icon = L.divIcon({
           className: '',
@@ -283,8 +292,10 @@ export function HospitalMap({
       }).addTo(group);
     }
 
-    // Draw Ambulances
-    ambulances.forEach((amb) => {
+    // Draw Ambulances (Mumbai bounds only)
+    ambulances
+      .filter((amb) => isWithinMumbaiBounds(amb.latitude, amb.longitude))
+      .forEach((amb) => {
       const color =
         amb.status === 'EN_ROUTE'
           ? '#0284c7'
@@ -333,6 +344,19 @@ export function HospitalMap({
         className={styles.mapCanvas}
         style={{ cursor: pickTarget ? 'crosshair' : 'grab' }}
       />
+      <div className={styles.compassBadge} aria-hidden="true" title="North">
+        <span>N</span>
+        <span style={{ fontSize: '0.78rem', lineHeight: 0.95 }}>&#9650;</span>
+      </div>
+      <button
+        type="button"
+        className={styles.resetBtn}
+        onClick={() => mapRef.current?.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] })}
+        title="Reset to Mumbai corridor"
+        aria-label="Reset map to Mumbai corridor"
+      >
+        &#8634;
+      </button>
       {basemap !== "ready" && (
         <div className={styles.preview} role="status">
           <span>{basemap === "loading" ? "Loading Mumbai map…" : "Live map unavailable · Mumbai preview"}</span>

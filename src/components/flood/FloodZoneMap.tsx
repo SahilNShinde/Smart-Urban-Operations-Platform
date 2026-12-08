@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type LType from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import {
   extractAdvisory,
   type HospitalFloodImpactItem,
@@ -11,6 +11,12 @@ import {
   type ZoneRiskRecord,
 } from '@/lib/floodApi';
 import type { Hospital } from '@/lib/hospitalApi';
+import {
+  isWithinMumbaiBounds,
+  MUMBAI_CORRIDOR_BOUNDS,
+  MUMBAI_CORRIDOR_ZONES,
+  MUMBAI_MAX_BOUNDS,
+} from '@/lib/mumbaiZones';
 import styles from './FloodZoneMap.module.css';
 
 export type MapLayer = 'risk' | 'rainfall' | 'geography' | 'drainage';
@@ -29,35 +35,25 @@ interface FloodZoneMapProps {
   emptyLabel?: string;
 }
 
-const KNOWN_LOCALITIES = [
-  'Borivali',
-  'Kandivali',
-  'Malad',
-  'Goregaon',
-  'Jogeshwari',
-  'Andheri',
-  'Vile Parle',
-  'Santacruz',
-  'Bandra',
-];
-
-const FALLBACK_COORDS: Record<string, [number, number]> = {
-  Borivali: [19.2288, 72.8544],
-  Kandivali: [19.2045, 72.851],
-  Malad: [19.1874, 72.8484],
-  Goregaon: [19.1663, 72.8526],
-  Jogeshwari: [19.137, 72.849],
-  Andheri: [19.1197, 72.8464],
-  'Vile Parle': [19.1, 72.843],
-  Santacruz: [19.081, 72.841],
-  Bandra: [19.0544, 72.8406],
-};
-
 export const RISK_HEX: Record<string, string> = {
   Green: '#22A65B',
   Yellow: '#EAB308',
   Orange: '#F97316',
   Red: '#DC2626',
+};
+
+const BORDER_HEX: Record<string, string> = {
+  Green: '#15803D',
+  Yellow: '#A16207',
+  Orange: '#C2410C',
+  Red: '#B91C1C',
+};
+
+const PILL_HEX: Record<string, string> = {
+  Green: '#166534',
+  Yellow: '#854D0E',
+  Orange: '#9A3412',
+  Red: '#991B1B',
 };
 
 export const PUBLIC_RISK_LABEL: Record<string, string> = {
@@ -66,6 +62,16 @@ export const PUBLIC_RISK_LABEL: Record<string, string> = {
   Orange: 'High',
   Red: 'Very High',
 };
+
+function resolveRiskLevel(zr: ZoneRiskRecord): 'Green' | 'Yellow' | 'Orange' | 'Red' {
+  if (zr.risk_level in RISK_HEX) {
+    return zr.risk_level;
+  }
+  if (zr.WRS >= 0.75) return 'Red';
+  if (zr.WRS >= 0.45) return 'Orange';
+  if (zr.WRS >= 0.25) return 'Yellow';
+  return 'Green';
+}
 
 function getRainfallColor(mmHr: number | undefined | null): string {
   if (typeof mmHr !== 'number' || !Number.isFinite(mmHr)) return '#94A3B8';
@@ -119,6 +125,7 @@ export function FloodZoneMap({
   useEffect(() => {
     const timer = setTimeout(() => {
       mapRef.current?.invalidateSize();
+      mapRef.current?.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
     }, 120);
     return () => clearTimeout(timer);
   }, [isFullscreen]);
@@ -150,30 +157,23 @@ export function FloodZoneMap({
 
       leafletRef.current = L;
       const map = L.map(el, {
-        center: [19.142, 72.847],
-        zoom: 11,
+        center: [19.145, 72.846],
+        zoom: 12,
+        minZoom: 11,
+        maxZoom: 17,
+        maxBounds: MUMBAI_MAX_BOUNDS,
+        maxBoundsViscosity: 1.0,
         zoomControl: false,
       });
 
+      map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
       L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
 
-      const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim();
-      if (mapboxToken) {
-        L.tileLayer(
-          `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(mapboxToken)}`,
-          {
-            attribution: '&copy; Mapbox &copy; OpenStreetMap',
-            tileSize: 512,
-            zoomOffset: -1,
-            maxZoom: 19,
-          }
-        ).addTo(map);
-      } else {
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }).addTo(map);
-      }
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        minZoom: 11,
+        maxZoom: 17,
+      }).addTo(map);
 
       const group = L.layerGroup().addTo(map);
       mapRef.current = map;
@@ -181,7 +181,10 @@ export function FloodZoneMap({
       setMapReady(true);
 
       setTimeout(() => {
-        if (!cancelled) map.invalidateSize();
+        if (!cancelled) {
+          map.invalidateSize();
+          map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
+        }
       }, 150);
 
       if (typeof ResizeObserver !== 'undefined') {
@@ -203,15 +206,6 @@ export function FloodZoneMap({
     };
   }, []);
 
-  const localityOrder = useMemo(() => {
-    if (zoneMetadata.length === 0) return KNOWN_LOCALITIES;
-    const byName = new Map(zoneMetadata.map((m) => [m.zone_name, m]));
-    return [
-      ...KNOWN_LOCALITIES.filter((n) => byName.has(n)),
-      ...zoneMetadata.map((m) => m.zone_name).filter((n) => !KNOWN_LOCALITIES.includes(n)),
-    ];
-  }, [zoneMetadata]);
-
   const riskByName = useMemo(
     () => new Map(zoneRisks.map((z) => [z.zone_name, z])),
     [zoneRisks]
@@ -226,74 +220,105 @@ export function FloodZoneMap({
 
     group.clearLayers();
 
-    const metaByName = new Map(zoneMetadata.map((m) => [m.zone_name, m]));
     const impactByHospId = new Map(hospitalImpacts.map((i) => [i.hospital_id, i]));
 
-    localityOrder.forEach((zoneName) => {
-      const meta = metaByName.get(zoneName);
-      const zr = riskByName.get(zoneName);
-      const coords = FALLBACK_COORDS[zoneName];
-      const lat = zr?.latitude ?? meta?.latitude ?? coords?.[0];
-      const lng = zr?.longitude ?? meta?.longitude ?? coords?.[1];
-      if (lat === undefined || lng === undefined) return;
+    MUMBAI_CORRIDOR_ZONES.forEach((zoneDef) => {
+      const zr = riskByName.get(zoneDef.zone_name);
+      const hasValidRisk = Boolean(
+        zr && !isStale && typeof zr.WRS === 'number' && Number.isFinite(zr.WRS)
+      );
 
-      const hasValidRisk = Boolean(zr && !isStale && typeof zr.WRS === 'number' && Number.isFinite(zr.WRS));
-
-      let color = '#94A3B8';
+      let fillColor = '#94A3B8';
+      let strokeColor = '#64748B';
+      let pillColor = '#475569';
       let badgeMetric = emptyLabel;
+
       if (activeLayer === 'risk') {
         if (hasValidRisk && zr) {
-          color = RISK_HEX[zr.risk_level] || '#94A3B8';
-          const score = (zr.WRS * 100).toFixed(1);
-          badgeMetric = `${PUBLIC_RISK_LABEL[zr.risk_level] || zr.risk_label} · ${score}`;
+          const level = resolveRiskLevel(zr);
+          fillColor = RISK_HEX[level] || '#94A3B8';
+          strokeColor = BORDER_HEX[level] || '#475569';
+          pillColor = PILL_HEX[level] || '#334155';
+          badgeMetric = `${PUBLIC_RISK_LABEL[level] || zr.risk_label} · ${(zr.WRS * 100).toFixed(1)}/100`;
         } else {
-          color = '#94A3B8';
+          fillColor = '#94A3B8';
+          strokeColor = '#64748B';
+          pillColor = '#475569';
           badgeMetric = isStale ? 'Unavailable' : emptyLabel;
         }
       } else if (activeLayer === 'rainfall') {
         if (hasValidRisk && zr && Number.isFinite(zr.rainfall_1hr_mm)) {
-          color = getRainfallColor(zr.rainfall_1hr_mm);
+          fillColor = getRainfallColor(zr.rainfall_1hr_mm);
+          strokeColor = '#1E40AF';
+          pillColor = '#1E3A8A';
           badgeMetric = `${zr.rainfall_1hr_mm.toFixed(1)} mm/hr`;
         } else {
-          color = '#94A3B8';
+          fillColor = '#94A3B8';
+          strokeColor = '#64748B';
+          pillColor = '#475569';
           badgeMetric = 'Unavailable';
         }
       } else if (activeLayer === 'geography') {
         const gsi = zr?.GSI;
-        color = typeof gsi === 'number' && Number.isFinite(gsi) ? getSusceptibilityColor(gsi) : '#94A3B8';
-        badgeMetric = typeof gsi === 'number' && Number.isFinite(gsi) ? `GSI ${gsi.toFixed(2)}` : 'Unavailable';
+        fillColor =
+          typeof gsi === 'number' && Number.isFinite(gsi)
+            ? getSusceptibilityColor(gsi)
+            : '#94A3B8';
+        strokeColor = '#6B21A8';
+        pillColor = typeof gsi === 'number' && Number.isFinite(gsi) ? '#581C87' : '#475569';
+        badgeMetric =
+          typeof gsi === 'number' && Number.isFinite(gsi)
+            ? `GSI ${gsi.toFixed(2)}`
+            : 'Unavailable';
       } else if (activeLayer === 'drainage') {
         const dsi = zr?.DSI;
-        color = typeof dsi === 'number' && Number.isFinite(dsi) ? getSusceptibilityColor(dsi) : '#94A3B8';
-        badgeMetric = typeof dsi === 'number' && Number.isFinite(dsi) ? `DSI ${dsi.toFixed(2)}` : 'Unavailable';
+        fillColor =
+          typeof dsi === 'number' && Number.isFinite(dsi)
+            ? getSusceptibilityColor(dsi)
+            : '#94A3B8';
+        strokeColor = '#6B21A8';
+        pillColor = typeof dsi === 'number' && Number.isFinite(dsi) ? '#581C87' : '#475569';
+        badgeMetric =
+          typeof dsi === 'number' && Number.isFinite(dsi)
+            ? `DSI ${dsi.toFixed(2)}`
+            : 'Unavailable';
       }
 
-      const isSelected = zoneName === selectedZoneName;
-      const radiusMeters =
-        hasValidRisk && zr ? 1100 + Math.round(Math.min(1, Math.max(0, zr.WRS)) * 450) : 1120;
-
-      const zoneCircle = L.circle([lat, lng], {
-        radius: radiusMeters,
-        color: isSelected ? '#0F172A' : color,
-        weight: isSelected ? 3.5 : 2,
-        fillColor: color,
-        fillOpacity: hasValidRisk || activeLayer === 'geography' || activeLayer === 'drainage' ? 0.42 : 0.25,
+      const isSelected = zoneDef.zone_name === selectedZoneName;
+      const polygon = L.polygon(zoneDef.polygon, {
+        color: isSelected ? '#0F172A' : strokeColor,
+        weight: isSelected ? 4 : 2.1,
+        fillColor,
+        fillOpacity:
+          hasValidRisk || activeLayer === 'geography' || activeLayer === 'drainage'
+            ? isSelected
+              ? 0.72
+              : 0.58
+            : 0.36,
       });
 
       const advisory = zr ? extractAdvisory(zr) : '';
       const scoreText =
-        hasValidRisk && zr ? `${(zr.WRS * 100).toFixed(1)}/100 (${PUBLIC_RISK_LABEL[zr.risk_level] || zr.risk_label})` : badgeMetric;
-      const r1Text = zr && Number.isFinite(zr.rainfall_1hr_mm) ? `${zr.rainfall_1hr_mm.toFixed(1)} mm` : 'Unavailable';
-      const r24Text = zr && Number.isFinite(zr.rainfall_24hr_mm) ? `${zr.rainfall_24hr_mm.toFixed(1)} mm` : 'Unavailable';
+        hasValidRisk && zr
+          ? `${(zr.WRS * 100).toFixed(1)}/100 (${PUBLIC_RISK_LABEL[zr.risk_level] || zr.risk_label})`
+          : badgeMetric;
+      const r1Text =
+        zr && Number.isFinite(zr.rainfall_1hr_mm)
+          ? `${zr.rainfall_1hr_mm.toFixed(1)} mm`
+          : 'Unavailable';
+      const r24Text =
+        zr && Number.isFinite(zr.rainfall_24hr_mm)
+          ? `${zr.rainfall_24hr_mm.toFixed(1)} mm`
+          : 'Unavailable';
 
-      zoneCircle.bindTooltip(`${zoneName}: ${badgeMetric}`, {
+      polygon.bindTooltip(`${zoneDef.zone_name} (${zoneDef.code}): ${badgeMetric}`, {
         direction: 'top',
         sticky: true,
       });
 
-      zoneCircle.bindPopup(
+      polygon.bindPopup(
         `<div style="min-width:210px;font-family:Inter,sans-serif;font-size:12px;line-height:1.5;color:#0f172a;">
-          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">${zoneName}</div>
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">${zoneDef.zone_name} (${zoneDef.code})</div>
           <div>Waterlogging risk: <strong>${scoreText}</strong></div>
           <div>Rain (last 1 hr): <strong>${r1Text}</strong></div>
           <div>Rain (last 24 hrs): <strong>${r24Text}</strong></div>
@@ -301,54 +326,66 @@ export function FloodZoneMap({
         </div>`
       );
 
-      zoneCircle.on('click', () => {
-        onSelectZoneRef.current?.(zoneName);
+      polygon.on('click', () => {
+        onSelectZoneRef.current?.(zoneDef.zone_name);
       });
-      zoneCircle.addTo(group);
+      polygon.addTo(group);
 
-      const pillBorder = isSelected ? '#0F172A' : color;
-      const pillBg = isSelected ? '#123a31' : 'rgba(255,255,255,0.95)';
-      const pillFg = isSelected ? '#ffffff' : '#18352f';
+      // Centered Name + risk-colored Z01-Z09 pill matching the Mumbai corridor design
+      const pillRing = isSelected ? '2px solid #0F172A' : '1px solid rgba(255,255,255,0.9)';
+      const pillScore =
+        activeLayer === 'risk' && hasValidRisk && zr
+          ? `${zoneDef.code} · ${Math.round(zr.WRS * 100)}`
+          : zoneDef.code;
+      const labelHtml = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:auto;cursor:pointer;user-select:none;">
+          <span style="font-family:Inter,sans-serif;font-size:11.5px;font-weight:800;color:#0f172a;text-shadow:0 1px 2px rgba(255,255,255,0.95),0 -1px 2px rgba(255,255,255,0.95);white-space:nowrap;">${zoneDef.zone_name}</span>
+          <span style="margin-top:1px;background:${pillColor};color:#ffffff;font-family:Inter,sans-serif;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;border:${pillRing};box-shadow:0 1px 3px rgba(0,0,0,0.28);white-space:nowrap;">${pillScore}</span>
+        </div>
+      `;
 
-      const labelIcon = L.divIcon({
-        className: '',
-        html: `<div style="background:${pillBg};color:${pillFg};font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:2px solid ${pillBorder};white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,0.18);cursor:pointer;">${zoneName} · ${badgeMetric}</div>`,
-        iconSize: [145, 22],
-        iconAnchor: [72, 11],
+      const labelMarker = L.marker(zoneDef.center, {
+        icon: L.divIcon({
+          className: '',
+          html: labelHtml,
+          iconSize: [90, 32],
+          iconAnchor: [45, 16],
+        }),
       });
-      const labelMarker = L.marker([lat, lng], { icon: labelIcon });
       labelMarker.on('click', () => {
-        onSelectZoneRef.current?.(zoneName);
+        onSelectZoneRef.current?.(zoneDef.zone_name);
       });
       labelMarker.addTo(group);
     });
 
-    hospitals.forEach((h) => {
-      const impact = impactByHospId.get(h.hospital_id);
-      const hospIcon = L.divIcon({
-        className: '',
-        html: `<div style="background:#123a31;color:#ffffff;font-weight:700;font-size:10px;width:20px;height:20px;border-radius:6px;border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.35);">H</div>`,
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
+    // Restrict hospital markers strictly inside Mumbai bounds
+    hospitals
+      .filter((h) => isWithinMumbaiBounds(h.latitude, h.longitude))
+      .forEach((h) => {
+        const impact = impactByHospId.get(h.hospital_id);
+        const hospIcon = L.divIcon({
+          className: '',
+          html: `<div style="background:#123a31;color:#ffffff;font-weight:700;font-size:9.5px;width:19px;height:19px;border-radius:5px;border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.35);">H</div>`,
+          iconSize: [19, 19],
+          iconAnchor: [9, 9],
+        });
+        const hm = L.marker([h.latitude, h.longitude], { icon: hospIcon });
+        const level = impact?.flood_risk_level || h.flood_risk_level || '';
+        const hospRisk = isStale
+          ? 'Unavailable'
+          : PUBLIC_RISK_LABEL[level] || 'Low';
+        hm.bindPopup(
+          `<div style="font-family:Inter,sans-serif;font-size:12px;color:#0f172a;">
+            <strong>${h.name}</strong><br/>
+            Area: ${impact?.nearest_zone || h.nearest_zone || 'Mumbai'}<br/>
+            Approach Risk: <strong>${hospRisk}</strong><br/>
+            Available ER Beds: ${h.available_emergency_beds} &bull; ICU: ${h.available_icu_beds}
+          </div>`
+        );
+        hm.addTo(group);
       });
-      const hm = L.marker([h.latitude, h.longitude], { icon: hospIcon });
-      const level = impact?.flood_risk_level || h.flood_risk_level || '';
-      const hospRisk = isStale
-        ? 'Unavailable'
-        : PUBLIC_RISK_LABEL[level] || 'Low';
-      hm.bindPopup(
-        `<div style="font-family:Inter,sans-serif;font-size:12px;color:#0f172a;">
-          <strong>${h.name}</strong><br/>
-          Area: ${impact?.nearest_zone || h.nearest_zone || 'Mumbai'}<br/>
-          Approach Risk: <strong>${hospRisk}</strong><br/>
-          Available ER Beds: ${h.available_emergency_beds} &bull; ICU: ${h.available_icu_beds}
-        </div>`
-      );
-      hm.addTo(group);
-    });
   }, [
     mapReady,
-    localityOrder,
     zoneMetadata,
     riskByName,
     hospitals,
@@ -389,6 +426,11 @@ export function FloodZoneMap({
           </div>
         )}
 
+        <div className={styles.compassBadge} aria-hidden="true" title="North">
+          <span>N</span>
+          <span style={{ fontSize: '0.78rem', lineHeight: 0.95 }}>&#9650;</span>
+        </div>
+
         <div className={styles.topRightControls}>
           <button
             type="button"
@@ -398,6 +440,16 @@ export function FloodZoneMap({
             aria-label={isFullscreen ? 'Exit fullscreen map' : 'Open fullscreen map'}
           >
             {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          </button>
+
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => mapRef.current?.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] })}
+            title="Reset to Mumbai corridor"
+            aria-label="Reset map to Mumbai corridor"
+          >
+            <RotateCcw size={14} />
           </button>
 
           <div className={styles.zoomStack}>
@@ -417,7 +469,7 @@ export function FloodZoneMap({
               title="Zoom out"
               aria-label="Zoom out map"
             >
-              −
+              &minus;
             </button>
           </div>
         </div>
@@ -490,13 +542,13 @@ export function FloodZoneMap({
 
       {/* Keyboard-accessible locality quick selector synced with map, dropdown & table */}
       <div className={styles.keyboardStrip} role="group" aria-label="Select locality on map">
-        {localityOrder.map((name) => {
-          const isSelected = name === selectedZoneName;
-          const zr = riskByName.get(name);
+        {MUMBAI_CORRIDOR_ZONES.map((zoneDef) => {
+          const isSelected = zoneDef.zone_name === selectedZoneName;
+          const zr = riskByName.get(zoneDef.zone_name);
           const dotColor =
             !isStale && zr
               ? activeLayer === 'risk'
-                ? RISK_HEX[zr.risk_level] || '#94A3B8'
+                ? RISK_HEX[resolveRiskLevel(zr)] || '#94A3B8'
                 : activeLayer === 'rainfall'
                   ? getRainfallColor(zr.rainfall_1hr_mm)
                   : activeLayer === 'geography'
@@ -506,14 +558,14 @@ export function FloodZoneMap({
 
           return (
             <button
-              key={name}
+              key={zoneDef.zone_name}
               type="button"
               className={`${styles.zoneChipBtn} ${isSelected ? styles.zoneChipBtnActive : ''}`}
               aria-pressed={isSelected}
-              onClick={() => onSelectZone?.(name)}
+              onClick={() => onSelectZone?.(zoneDef.zone_name)}
             >
               <span className={styles.dot} style={{ background: dotColor }} />
-              {name}
+              {zoneDef.zone_name} ({zoneDef.code})
             </button>
           );
         })}

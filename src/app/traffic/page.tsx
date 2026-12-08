@@ -1,9 +1,18 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/lib/hospitalApi';
 import styles from './traffic.module.css';
+
+const TrafficLeafletMap = dynamic(
+  () => import('./TrafficLeafletMap').then((mod) => mod.TrafficLeafletMap),
+  {
+    ssr: false,
+    loading: () => <div className={styles.leafletLoading}>Loading Mumbai traffic map...</div>,
+  }
+);
 
 type Zone = { id: string; name: string; latitude: number; longitude: number };
 type Catalog = { zones: Zone[]; connections: Record<string, string[]> };
@@ -16,76 +25,10 @@ type LiveTraffic = {
 };
 type Analytics = { comparisons: Comparison[]; hourly: (number | null)[] };
 type Point = [number, number];
-type Ring = Point[];
-type CityShape = ['Polygon', Ring[]] | ['MultiPolygon', Ring[][]];
 
 const hourLabel = (hour: number) => String(hour).padStart(2, '0') + ':00';
 const etaLabel = (eta: number | null) => eta === null ? 'No hourly record' : eta.toFixed(2) + ' min';
-const project = (longitude: number, latitude: number): Point => [
-  (longitude - 72.72) / .245 * 600,
-  (19.265 - latitude) / .24 * 401,
-];
 const label = (zone: Zone) => zone.name.split(',')[0];
-
-function TripMap({ origin, choices, destination, route }: {
-  origin?: Zone; choices: Zone[]; destination?: string; route?: Point[];
-}) {
-  const [outlines, setOutlines] = useState<string[]>([]);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/traffic-analytics/mumbai-zones.json', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Map unavailable');
-        return response.json() as Promise<CityShape[]>;
-      })
-      .then(data => setOutlines(data.map(([type, coordinates]) => {
-        const polygons = type === 'Polygon' ? [coordinates] : coordinates;
-        return polygons.flatMap(polygon => polygon.map(ring => 'M' + ring.map(([lon, lat]) =>
-          project(lon, lat).map(value => value.toFixed(1)).join(',')).join('L') + 'Z')).join('');
-      })))
-      .catch(() => { /* Keep the schematic preview when the map asset is unavailable. */ });
-    return () => controller.abort();
-  }, []);
-
-  const start = origin && project(origin.longitude, origin.latitude);
-  const active = choices.find(zone => zone.id === destination);
-  const points = [...choices.filter(zone => zone !== active), ...(active ? [active] : [])];
-  return <div className={styles.map}>
-    {outlines.length > 0 && <svg viewBox="0 0 600 401" role="img" aria-label="Mumbai Movement zones and directional trip connections">
-      <rect width="600" height="401" fill="#d9ebf2" />
-      <g fill="#edf0e7" stroke="#becdc4" strokeWidth=".75" fillRule="evenodd">
-        {outlines.map((path, index) => <path key={index} d={path} />)}
-      </g>
-      <text x="17" y="29" className={styles.mapNote}>N ↑</text>
-      <text x="29" y="247" className={styles.mapNote}>Arabian Sea</text>
-      {start && points.map(zone => {
-        const [x, y] = project(zone.longitude, zone.latitude);
-        const selected = zone === active;
-        if (selected && route?.length) return null;
-        return <line key={zone.id} x1={start[0]} y1={start[1]} x2={x} y2={y}
-          stroke={selected ? '#00856c' : '#7896a4'} strokeWidth={selected ? 4 : 2}
-          strokeDasharray={selected ? undefined : '6 5'} />;
-      })}
-      {route && route.length > 0 && <polyline
-        points={route.map(([lon, lat]) => project(lon, lat).join(',')).join(' ')}
-        fill="none" stroke="#00856c" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"
-      />}
-      {points.map(zone => {
-        const [x, y] = project(zone.longitude, zone.latitude);
-        const selected = zone === active;
-        return <circle key={zone.id} cx={x} cy={y} r={selected ? 6 : 5} fill={selected ? '#00856c' : '#173246'}>
-          <title>{zone.name}</title>
-        </circle>;
-      })}
-      {start && origin && <><circle cx={start[0]} cy={start[1]} r="6" fill="#173246" />
-        <text x={start[0] - 11} y={start[1] - 11} textAnchor="end" className={styles.mapLabel}>{label(origin)}</text></>}
-      {active && (() => {
-        const [x, y] = project(active.longitude, active.latitude);
-        return <text x={x + 12} y={y + 19} className={styles.mapLabel}>{label(active)}</text>;
-      })()}
-    </svg>}
-  </div>;
-}
 
 export default function TrafficPage() {
   const [mode, setMode] = useState<'live' | 'historical'>('live');
@@ -210,8 +153,14 @@ export default function TrafficPage() {
         </p>
       )}
       <div className={styles.grid}>
-        <section className={styles.card}><h2>Trip map</h2><p>Origin and destination zones</p>
-          <TripMap origin={start} choices={choices} destination={destination} route={live?.route?.geometry.coordinates} />
+        <section className={styles.card}><h2>Trip map</h2><p>Mumbai corridor origin and destination zones</p>
+          <TrafficLeafletMap
+            origin={start}
+            choices={choices}
+            destination={destination}
+            route={live?.route?.geometry.coordinates}
+            onSelectDestination={setDestination}
+          />
           <p>{live?.route ? 'Selected trip follows the live road route.' : 'Lines connect the selected areas.'}</p>
           <div className={styles.legend}><span>Selected trip</span><span>Other destinations</span></div>
         </section>

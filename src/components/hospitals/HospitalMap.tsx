@@ -97,15 +97,15 @@ export function HospitalMap({
       leafletRef.current = L;
       const map = L.map(el, {
         center: [19.145, 72.846],
-        zoom: 12,
-        minZoom: 11,
+        zoom: 11,
+        minZoom: 10,
         maxZoom: 17,
         maxBounds: MUMBAI_MAX_BOUNDS,
         maxBoundsViscosity: 1.0,
         zoomControl: false,
       });
 
-      map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [14, 14] });
+      map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [18, 18] });
 
       // Zoom controls at top-right + metric scale bar at bottom-left
       L.control.zoom({ position: 'topright' }).addTo(map);
@@ -113,7 +113,7 @@ export function HospitalMap({
 
       const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        minZoom: 11,
+        minZoom: 10,
         maxZoom: 17,
       });
       osm.on('tileload', () => setBasemap('ready'));

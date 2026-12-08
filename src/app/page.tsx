@@ -1,67 +1,43 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, CircleCheck, RotateCcw } from 'lucide-react';
 import { fetchHospitalSnapshot, rankHospitals, type DashboardSnapshot, type HospitalRankingResponse } from '@/lib/hospitalApi';
 import { fetchPlatformStatus, type PlatformStatusResponse } from '@/lib/platformApi';
 import { setKandivaliDemoRun, useKandivaliDemoRun } from '@/lib/kandivaliDemoStore';
 import {
-  ambulancePosition, getReplayTrip, kandivaliReplay, kandivaliScenario, pickupMarker, replayClock as clock,
-  replayDestination, replayDurationsMs, replayHospitals, replayRoute, type ReplayMode, type ReplayTrip,
+  getReplayTrip, kandivaliReplay, kandivaliScenario, replayClock as clock,
+  replayDestination, replayDurationsMs, replayHospitals, type ReplayMode, type ReplayTrip,
 } from '@/lib/kandivaliScenario';
 import styles from './page.module.css';
+
+const OverviewLeafletMap = dynamic(
+  () => import('./OverviewLeafletMap').then((mod) => mod.OverviewLeafletMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className={styles.leafletLoading}>
+        Loading Mumbai corridor map...
+      </div>
+    ),
+  }
+);
 
 const navigation = [
   ['Overview', '/'], ['Traffic', '/traffic'], ['Rainfall', '/flood-weather'],
   ['Ambulance', '/emergency-routes'], ['Hospitals', '/hospitals'], ['AI Assist', '/ai-assistant'],
 ];
 
-const assets = '/operations-overview';
-const routePoints = replayRoute.map(point => `${point.x},${point.y}`).join(' ');
-const [routeStart] = replayRoute;
-
-function OverviewMap({ trip }: { trip: ReplayTrip | null }) {
-  const marker = trip ? ambulancePosition(trip.progress) : { x: 340, y: 100 };
-
+function OverviewMap({ trip, snapshot }: { trip: ReplayTrip | null; snapshot: DashboardSnapshot | null }) {
   return (
     <section className={styles.mapCard} aria-labelledby="overview-map">
       <div className={styles.heading}>
-        <h2 id="overview-map">Western suburbs map</h2>
-        <span className={styles.badge}>{trip ? 'SCHEMATIC DEMO ROUTE' : 'DEMO POSITIONS'}</span>
+        <h2 id="overview-map">Mumbai corridor map</h2>
+        <span className={styles.badge}>{trip ? 'SCHEMATIC DEMO ROUTE' : 'MUMBAI CORRIDOR'}</span>
       </div>
-      <svg className={styles.map} viewBox="0 0 710 408" role="img" aria-labelledby="overview-map-description">
-        <title id="overview-map-description">
-          {trip ? `Simulated route from Kandivali West to ${replayDestination.label}. ${kandivaliReplay.unit} ${trip.arrived ? 'has arrived' : 'is en route'}.` : 'Demo positions for the Kandivali West pickup, AMB-KW and the three corridor hospitals'}
-        </title>
-        <image href={assets + '/5cd48.svg'} width="710" height="408" />
-        {trip && (
-          <g className={styles.routeTrace}>
-            <path d={`M${pickupMarker.x} ${pickupMarker.y} L342 85 L${routeStart.x} ${routeStart.y}`} className={styles.completedRoute} />
-            <polyline points={routePoints} className={styles.remainingRoute} />
-            {trip.progress > 0 && (
-              <polyline points={routePoints} pathLength="100" strokeDasharray={`${trip.progress * 100} 100`} />
-            )}
-            <circle cx={replayDestination.x + 6} cy={replayDestination.y + 6} r="10" />
-          </g>
-        )}
-        {replayHospitals.map(({ id, label, x, y }) => (
-          <g key={id}>
-            <image href={assets + '/009b3.svg'} x={x} y={y} width="12" height="12" />
-            <text x={x + 18} y={y - 3} dominantBaseline="hanging">{label}</text>
-          </g>
-        ))}
-        <image href={assets + '/30318.svg'} x={pickupMarker.x - 6} y={pickupMarker.y - 6} width="12" height="12" />
-        <text x="218" y="82" dominantBaseline="hanging">Kandivali West</text>
-        <g transform={`translate(${marker.x} ${marker.y})`}>
-          <image href={assets + '/93860.svg'} x="-6" y="-6" width="12" height="12" />
-          <text x="12" y={trip && marker.y < 62 ? 12 : -2} dominantBaseline="hanging">
-            {kandivaliReplay.unit}{trip?.arrived ? ' · Arrived' : ''}
-          </text>
-        </g>
-        <text className={styles.sea} x="45" y="245" dominantBaseline="hanging">ARABIAN SEA</text>
-        <text x="660" y="18" dominantBaseline="hanging" fontSize="15">N ↑</text>
-      </svg>
+      <OverviewLeafletMap trip={trip} snapshot={snapshot} />
       <ul className={styles.legend}>
         <li>Green · {trip ? 'hospital / route' : 'hospital / selected corridor'}</li>
         <li>Amber · ambulance</li>
@@ -261,7 +237,7 @@ export default function Home() {
           })}
         </ul>
         <div className={styles.operations}>
-          <OverviewMap trip={trip} />
+          <OverviewMap trip={trip} snapshot={snapshot} />
           <div className={styles.panels}>
             <SituationControl trip={trip} pending={pending} error={demoError}
               onStart={changeReplay} onReset={() => changeReplay(null)} />

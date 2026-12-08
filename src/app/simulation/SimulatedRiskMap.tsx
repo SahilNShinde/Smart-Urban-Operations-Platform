@@ -1,31 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type LType from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import {
+  MUMBAI_CORRIDOR_BOUNDS,
+  MUMBAI_CORRIDOR_ZONES,
+  MUMBAI_MAX_BOUNDS,
+  type MumbaiCoordinate,
+} from '@/lib/mumbaiZones';
 import type { SimulationGeoJson, StudyAreaResult } from '@/lib/simulationApi';
 import styles from './simulation.module.css';
-
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim() || '';
-
-const FALLBACK_STYLE: mapboxgl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    {
-      id: 'osm-tiles',
-      type: 'raster',
-      source: 'osm',
-    },
-  ],
-};
 
 interface Props {
   geojson?: SimulationGeoJson;
@@ -34,242 +19,221 @@ interface Props {
   onSelectArea: (areaId: string) => void;
 }
 
+const RISK_COLORS: Record<string, { fill: string; border: string; pill: string }> = {
+  Low: { fill: '#22a65b', border: '#15803d', pill: '#166534' },
+  Moderate: { fill: '#eab308', border: '#a16207', pill: '#854d0e' },
+  High: { fill: '#f97316', border: '#c2410c', pill: '#9a3412' },
+  'Very high': { fill: '#dc2626', border: '#b91c1c', pill: '#991b1b' },
+  'Not simulated': { fill: '#94a3b8', border: '#64748b', pill: '#475569' },
+  'No data': { fill: '#697786', border: '#475569', pill: '#334155' },
+};
+
 export function SimulatedRiskMap({
   geojson,
   selectedArea,
   showTrafficLayer,
   onSelectArea,
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markerRef = useRef<mapboxgl.Marker | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<LType.Map | null>(null);
+  const layerGroupRef = useRef<LType.LayerGroup | null>(null);
+  const leafletRef = useRef<typeof LType | null>(null);
   const onSelectRef = useRef(onSelectArea);
+  const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     onSelectRef.current = onSelectArea;
   }, [onSelectArea]);
 
-  const [mapReady, setMapReady] = useState(false);
-  const [mapSourceLabel, setMapSourceLabel] = useState(
-    MAPBOX_TOKEN ? 'Live street map' : 'Standard map'
-  );
-
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current) return;
+    let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
 
-    if (MAPBOX_TOKEN) {
-      mapboxgl.accessToken = MAPBOX_TOKEN;
+    async function initMap() {
+      const container = containerRef.current;
+      if (!container || mapRef.current) return;
+      const L = (await import('leaflet')).default;
+      if (cancelled || !containerRef.current || mapRef.current) return;
+
+      const el = containerRef.current as HTMLDivElement & { _leaflet_id?: number };
+      if (el._leaflet_id) delete el._leaflet_id;
+
+      leafletRef.current = L;
+      const map = L.map(el, {
+        center: [19.145, 72.846],
+        zoom: 11,
+        minZoom: 10,
+        maxZoom: 17,
+        maxBounds: MUMBAI_MAX_BOUNDS,
+        maxBoundsViscosity: 1.0,
+        zoomControl: false,
+      });
+
+      map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [20, 20] });
+      L.control.zoom({ position: 'topright' }).addTo(map);
+      L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        minZoom: 10,
+        maxZoom: 17,
+      }).addTo(map);
+
+      const group = L.layerGroup().addTo(map);
+      mapRef.current = map;
+      layerGroupRef.current = group;
+      setMapReady(true);
+
+      setTimeout(() => {
+        if (!cancelled) {
+          map.invalidateSize();
+          map.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [20, 20] });
+        }
+      }, 150);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => map.invalidateSize());
+        resizeObserver.observe(el);
+      }
     }
 
-    const map = new mapboxgl.Map({
-      container,
-      style: MAPBOX_TOKEN ? 'mapbox://styles/mapbox/light-v11' : FALLBACK_STYLE,
-      center: [72.842, 19.138],
-      zoom: 10.9,
-      pitch: 18,
-      attributionControl: true,
-    });
-
-    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
-
-    const attachLayers = () => {
-      if (!map.getSource('study-areas')) {
-        map.addSource('study-areas', {
-          type: 'geojson',
-          data: { type: 'FeatureCollection', features: [] },
-        });
-
-        map.addLayer({
-          id: 'study-areas-fill',
-          type: 'fill',
-          source: 'study-areas',
-          paint: {
-            'fill-color': [
-              'match',
-              ['get', 'risk_level'],
-              'Low',
-              '#22a65b',
-              'Moderate',
-              '#eab308',
-              'High',
-              '#f97316',
-              'Very high',
-              '#dc2626',
-              'Not simulated',
-              '#bfcad2',
-              '#697786',
-            ],
-            'fill-opacity': [
-              'case',
-              ['boolean', ['get', 'selected'], false],
-              0.68,
-              0.46,
-            ],
-          },
-        });
-
-        map.addLayer({
-          id: 'study-areas-outline',
-          type: 'line',
-          source: 'study-areas',
-          paint: {
-            'line-color': [
-              'case',
-              ['boolean', ['get', 'selected'], false],
-              '#91400f',
-              '#ffffff',
-            ],
-            'line-width': [
-              'case',
-              ['boolean', ['get', 'selected'], false],
-              2.6,
-              1.2,
-            ],
-          },
-        });
-
-        map.on('click', 'study-areas-fill', (event) => {
-          const feature = event.features?.[0];
-          const id = feature?.properties?.id;
-          if (typeof id === 'string') {
-            onSelectRef.current(id);
-          }
-        });
-
-        map.on('mouseenter', 'study-areas-fill', () => {
-          map.getCanvas().style.cursor = 'pointer';
-        });
-        map.on('mouseleave', 'study-areas-fill', () => {
-          map.getCanvas().style.cursor = '';
-        });
-      }
-
-      if (MAPBOX_TOKEN && !map.getSource('mapbox-traffic')) {
-        try {
-          map.addSource('mapbox-traffic', {
-            type: 'vector',
-            url: 'mapbox://mapbox.mapbox-traffic-v1',
-          });
-          map.addLayer(
-            {
-              id: 'live-traffic-flow',
-              type: 'line',
-              source: 'mapbox-traffic',
-              'source-layer': 'traffic',
-              layout: {
-                visibility: showTrafficLayer ? 'visible' : 'none',
-                'line-cap': 'round',
-                'line-join': 'round',
-              },
-              paint: {
-                'line-width': 2.2,
-                'line-opacity': 0.78,
-                'line-color': [
-                  'match',
-                  ['get', 'congestion'],
-                  'low',
-                  '#22a65b',
-                  'moderate',
-                  '#eab308',
-                  'heavy',
-                  '#f97316',
-                  'severe',
-                  '#dc2626',
-                  '#64748b',
-                ],
-              },
-            },
-            'study-areas-fill'
-          );
-        } catch {
-          // Ignore if Mapbox traffic tileset is unavailable
-        }
-      }
-
-      setMapReady(true);
-    };
-
-    map.on('load', attachLayers);
-
-    let switchedToFallback = false;
-    map.on('error', (evt) => {
-      if (MAPBOX_TOKEN && !switchedToFallback && evt?.error) {
-        const msg = String(evt.error.message || '');
-        if (msg.includes('access token') || msg.includes('401') || msg.includes('Failed to fetch')) {
-          switchedToFallback = true;
-          setMapSourceLabel('Standard map');
-          map.setStyle(FALLBACK_STYLE);
-          map.once('styledata', attachLayers);
-        }
-      }
-    });
-
-    const resizeObserver = new ResizeObserver(() => map.resize());
-    resizeObserver.observe(container);
-
-    mapRef.current = map;
+    initMap();
     return () => {
-      resizeObserver.disconnect();
-      markerRef.current?.remove();
-      markerRef.current = null;
-      map.remove();
-      mapRef.current = null;
+      cancelled = true;
+      resizeObserver?.disconnect();
       setMapReady(false);
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        layerGroupRef.current = null;
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Real-time GeoJSON & marker updates without recreating the map
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady || !geojson) return;
-
-    const source = map.getSource('study-areas') as mapboxgl.GeoJSONSource | undefined;
-    if (source) {
-      source.setData(geojson as GeoJSON.FeatureCollection);
-    }
-
-    if (selectedArea) {
-      if (!markerRef.current) {
-        const pill = document.createElement('div');
-        pill.className = styles.mapAreaTag;
-        markerRef.current = new mapboxgl.Marker({
-          element: pill,
-          anchor: 'right',
-          offset: [-10, 0],
-        })
-          .setLngLat(selectedArea.center)
-          .addTo(map);
+  const areaPropsById = useMemo(() => {
+    const map = new Map<string, Partial<StudyAreaResult & { selected: boolean }>>();
+    (geojson?.features || []).forEach((f) => {
+      const id = String(f.properties?.id || f.id || '');
+      if (id && f.properties) {
+        map.set(id, f.properties);
       }
-      const el = markerRef.current.getElement();
-      el.textContent = selectedArea.name;
-      markerRef.current.setLngLat(selectedArea.center);
-    }
-  }, [geojson, selectedArea, mapReady]);
+    });
+    return map;
+  }, [geojson]);
 
-  // Toggle live Mapbox traffic layer visibility in real time
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    if (map.getLayer('live-traffic-flow')) {
-      map.setLayoutProperty(
-        'live-traffic-flow',
-        'visibility',
-        showTrafficLayer ? 'visible' : 'none'
+    if (!mapReady) return;
+    const L = leafletRef.current;
+    const group = layerGroupRef.current;
+    if (!L || !group) return;
+
+    group.clearLayers();
+
+    // Draw the 9 contiguous Mumbai corridor polygons colored dynamically by simulated risk
+    MUMBAI_CORRIDOR_ZONES.forEach((zoneDef) => {
+      const props = areaPropsById.get(zoneDef.id);
+      const riskLevel = props?.risk_level || 'Not simulated';
+      const palette = RISK_COLORS[riskLevel] || RISK_COLORS['Not simulated'];
+      const isSelected = Boolean(props?.selected ?? (selectedArea?.id === zoneDef.id));
+
+      const poly = L.polygon(zoneDef.polygon, {
+        color: isSelected ? '#0f172a' : palette.border,
+        weight: isSelected ? 3.5 : 1.8,
+        fillColor: palette.fill,
+        fillOpacity: isSelected ? 0.68 : 0.52,
+      });
+
+      const scoreText =
+        typeof props?.risk_score === 'number' ? `${props.risk_score}/100` : '—';
+      const depthText =
+        typeof props?.estimated_waterlogging_cm === 'number'
+          ? `${props.estimated_waterlogging_cm} cm`
+          : '—';
+
+      poly.bindTooltip(`${zoneDef.zone_name} (${zoneDef.code}): ${riskLevel} · ${scoreText}`, {
+        direction: 'top',
+        sticky: true,
+      });
+
+      poly.bindPopup(
+        `<div style="min-width:190px;font-family:Inter,sans-serif;font-size:12px;line-height:1.5;color:#0f172a;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${zoneDef.zone_name} (${zoneDef.code})</div>
+          <div>Simulated risk: <strong>${riskLevel}</strong> (${scoreText})</div>
+          <div>Estimated pooling: <strong>${depthText}</strong></div>
+        </div>`
       );
+
+      poly.on('click', () => onSelectRef.current(zoneDef.id));
+      poly.addTo(group);
+
+      const pillRing = isSelected ? '2px solid #0f172a' : '1px solid rgba(255,255,255,0.9)';
+      const badgeText =
+        typeof props?.risk_score === 'number'
+          ? `${zoneDef.code} · ${Math.round(props.risk_score)}`
+          : zoneDef.code;
+
+      const labelHtml = `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:auto;cursor:pointer;user-select:none;">
+          <span style="font-family:Inter,sans-serif;font-size:11px;font-weight:800;color:#0f172a;text-shadow:0 1px 2px rgba(255,255,255,0.95),0 -1px 2px rgba(255,255,255,0.95);white-space:nowrap;">${zoneDef.zone_name}</span>
+          <span style="margin-top:1px;background:${palette.pill};color:#ffffff;font-family:Inter,sans-serif;font-size:8.5px;font-weight:700;padding:1px 6px;border-radius:4px;border:${pillRing};box-shadow:0 1px 3px rgba(0,0,0,0.25);white-space:nowrap;">${badgeText}</span>
+        </div>
+      `;
+
+      const labelMarker = L.marker(zoneDef.center, {
+        icon: L.divIcon({
+          className: '',
+          html: labelHtml,
+          iconSize: [90, 30],
+          iconAnchor: [45, 15],
+        }),
+      });
+      labelMarker.on('click', () => onSelectRef.current(zoneDef.id));
+      labelMarker.addTo(group);
+    });
+
+    // Corridor road traffic delay overlay when toggled ON
+    if (showTrafficLayer) {
+      for (let i = 0; i < MUMBAI_CORRIDOR_ZONES.length - 1; i += 1) {
+        const a = MUMBAI_CORRIDOR_ZONES[i];
+        const b = MUMBAI_CORRIDOR_ZONES[i + 1];
+        const props = areaPropsById.get(a.id);
+        const palette = RISK_COLORS[props?.risk_level || 'Low'] || RISK_COLORS.Low;
+        const pts: MumbaiCoordinate[] = [
+          [a.center[0], a.center[1] + 0.009],
+          [b.center[0], b.center[1] + 0.009],
+        ];
+        L.polyline(pts, {
+          color: palette.pill,
+          weight: 4,
+          dashArray: '6 5',
+          opacity: 0.9,
+          interactive: false,
+        }).addTo(group);
+      }
     }
-  }, [showTrafficLayer, mapReady]);
+  }, [mapReady, areaPropsById, selectedArea, showTrafficLayer]);
 
   return (
     <div className={styles.mapFrame}>
       <div
         ref={containerRef}
         className={styles.mapCanvas}
-        aria-label="Interactive waterlogging risk map for Western Mumbai"
+        aria-label="Interactive Mumbai corridor waterlogging simulation map"
       />
-      <span className={styles.mapSourceBadge}>{mapSourceLabel}</span>
+      <div className={styles.compassBadge} aria-hidden="true" title="North">
+        <span>N</span>
+        <span style={{ fontSize: '0.76rem', lineHeight: 0.95 }}>&#9650;</span>
+      </div>
+      <button
+        type="button"
+        className={styles.resetMapBtn}
+        onClick={() => mapRef.current?.fitBounds(MUMBAI_CORRIDOR_BOUNDS, { padding: [20, 20] })}
+        title="Reset to Mumbai corridor"
+        aria-label="Reset map to Mumbai corridor"
+      >
+        &#8634;
+      </button>
+      <span className={styles.mapSourceBadge}>Mumbai corridor map</span>
     </div>
   );
 }
-
